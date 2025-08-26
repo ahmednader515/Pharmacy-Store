@@ -15,11 +15,9 @@ export const env = {
   GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
   GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,
   
-  // Payment Providers
-  STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY,
-  STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET,
-  PAYPAL_CLIENT_ID: process.env.PAYPAL_CLIENT_ID,
-  PAYPAL_CLIENT_SECRET: process.env.PAYPAL_CLIENT_SECRET,
+
+  
+
   
   // File Upload
   UPLOADTHING_SECRET: process.env.UPLOADTHING_SECRET,
@@ -41,6 +39,8 @@ export function validateEnv() {
     'NEXTAUTH_SECRET',
     'NEXTAUTH_URL',
   ];
+
+
 
   const missingVars = requiredVars.filter(varName => !process.env[varName]);
   

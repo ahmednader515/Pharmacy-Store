@@ -57,7 +57,7 @@ export default function ServerPagination({
   }
 
   return (
-    <div className={`flex items-center justify-center gap-2 ${className}`}>
+    <div className={`flex items-center justify-center gap-2 ${className}`} dir="rtl">
       <Button
         variant='outline'
         size='sm'

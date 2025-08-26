@@ -732,7 +732,7 @@ const users: IUserInput[] = [
       country: 'USA',
       phone: '123-456-7890',
     },
-    paymentMethod: 'Cash On Delivery',
+    paymentMethod: 'دفع عند الاستلام',
     emailVerified: false,
   },
   {
@@ -766,7 +766,7 @@ const users: IUserInput[] = [
       country: 'USA',
       phone: '123-456-7890',
     },
-    paymentMethod: 'Cash On Delivery',
+    paymentMethod: 'دفع عند الاستلام',
     emailVerified: false,
   },
   {
@@ -817,7 +817,7 @@ const users: IUserInput[] = [
       country: 'USA',
       phone: '123-456-7890',
     },
-    paymentMethod: 'Cash On Delivery',
+    paymentMethod: 'دفع عند الاستلام',
     emailVerified: false,
   },
   {
@@ -885,7 +885,7 @@ const users: IUserInput[] = [
       country: 'USA',
       phone: '123-456-7890',
     },
-    paymentMethod: 'Cash On Delivery',
+    paymentMethod: 'دفع عند الاستلام',
     emailVerified: false,
   },
   {
@@ -936,7 +936,7 @@ const users: IUserInput[] = [
       country: 'USA',
       phone: '123-456-7890',
     },
-    paymentMethod: 'Cash On Delivery',
+    paymentMethod: 'دفع عند الاستلام',
     emailVerified: false,
   },
   {

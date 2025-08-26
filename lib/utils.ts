@@ -44,8 +44,8 @@ export const toSlug = (text: string): string =>
     .replace(/^-+|-+$/g, '')
     .replace(/-+/g, '-')
 
-const CURRENCY_FORMATTER = new Intl.NumberFormat('en-US', {
-  currency: 'USD',
+const CURRENCY_FORMATTER = new Intl.NumberFormat('en-EG', {
+  currency: 'EGP',
   style: 'currency',
   minimumFractionDigits: 2,
 })
@@ -53,7 +53,7 @@ export function formatCurrency(amount: number) {
   return CURRENCY_FORMATTER.format(amount)
 }
 
-const NUMBER_FORMATTER = new Intl.NumberFormat('en-US')
+const NUMBER_FORMATTER = new Intl.NumberFormat('en-EG')
 export function formatNumber(number: number) {
   return NUMBER_FORMATTER.format(number)
 }
@@ -206,13 +206,13 @@ export const getFilterUrl = ({
   params: {
     q?: string
     category?: string
-    tag?: string
+    tag?: string | string[]
     price?: string
     rating?: string
     sort?: string
     page?: string
   }
-  tag?: string
+  tag?: string | string[]
   category?: string
   sort?: string
   price?: string
@@ -220,13 +220,26 @@ export const getFilterUrl = ({
   page?: string
 }) => {
   const newParams = { ...params }
-  if (category) newParams.category = category
-  if (tag) newParams.tag = toSlug(tag)
+  if (category !== undefined) newParams.category = category
+  if (tag !== undefined) newParams.tag = tag
   if (price) newParams.price = price
   if (rating) newParams.rating = rating
   if (page) newParams.page = page
   if (sort) newParams.sort = sort
-  return `/search?${new URLSearchParams(newParams).toString()}`
+  
+  // Handle array parameters properly
+  const searchParams = new URLSearchParams()
+  Object.entries(newParams).forEach(([key, value]) => {
+    if (value !== undefined && value !== '') {
+      if (Array.isArray(value)) {
+        value.forEach(v => searchParams.append(key, v))
+      } else {
+        searchParams.set(key, value)
+      }
+    }
+  })
+  
+  return `/search?${searchParams.toString()}`
 }
 
 /**

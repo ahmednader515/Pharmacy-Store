@@ -499,7 +499,7 @@ export default function OrderPaymentForm({
               </div>
             )}
 
-            {!isPaid && paymentMethod === 'Cash On Delivery' && (
+            {!isPaid && paymentMethod === 'دفع عند الاستلام' && (
               <Button
                 className='w-full rounded-full'
                 onClick={() => router.push(`/account/orders/${order._id}`)}

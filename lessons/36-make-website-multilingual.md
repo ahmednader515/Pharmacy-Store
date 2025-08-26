@@ -296,7 +296,7 @@ import { i18n } from '@/i18n-config'
       availablePaymentMethods: [
         { name: 'PayPal', commission: 0 },
         { name: 'Stripe', commission: 0 },
-        { name: 'Cash On Delivery', commission: 0 },
+        { name: 'دفع عند الاستلام', commission: 0 },
       ],
       defaultPaymentMethod: 'PayPal',
       availableDeliveryDates: [
@@ -1048,7 +1048,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
     "Choose this option at checkout": "اختر هذا الخيار عند الخروج.",
     "Items": "العناصر",
     "Subtotal": "المجموع الفرعي",
-    "Shipping": "الشحن",
+    "Shipping": "التوصيل",
     "Tax": "الضريبة",
     "Proceed to Checkout": "المتابعة إلى الخروج",
     "Delete": "حذف",
@@ -1096,7 +1096,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
     "Become an Affiliate": "انضم كشريك تسويق",
     "Advertise Your Products": "أعلن عن منتجاتك",
     "Let Us Help You": "دعنا نساعدك",
-    "Shipping Rates & Policies": "أسعار وسياسات الشحن",
+    "Shipping Rates & Policies": "أسعار وسياسات التوصيل",
     "Returns & Replacements": "المرتجعات والاستبدالات",
     "Conditions of Use": "شروط الاستخدام",
     "Privacy Notice": "إشعار الخصوصية",
@@ -2314,7 +2314,7 @@ import { getSetting } from './setting.actions'
 -    isDefault: true,
 -  },
 -  {
--    name: 'Cash On Delivery',
+-    name: 'دفع عند الاستلام',
 -    commission: 0,
 -    isDefault: true,
 -  },
@@ -7010,7 +7010,7 @@ export default function OrderDetailsForm({
               </Elements>
             )}
 
-            {!isPaid && paymentMethod === 'Cash On Delivery' && (
+            {!isPaid && paymentMethod === 'دفع عند الاستلام' && (
               <Button
                 className='w-full rounded-full'
                 onClick={() => router.push(`/account/orders/${order._id}`)}

@@ -7,7 +7,7 @@ import { auth } from '@/auth'
 import { OrderInputSchema } from '../validator'
 import { revalidatePath } from 'next/cache'
 import { sendAskReviewOrderItems, sendPurchaseReceipt } from '@/lib/services/email.service'
-import { paypal } from '../paypal'
+
 import { DateRange } from 'react-day-picker'
 import data from '../data'
 
@@ -16,10 +16,45 @@ export const createOrder = async (clientSideCart: Cart) => {
   try {
     const connection = await connectToDatabase()
     const session = await auth()
+    
+    console.log('🔍 Order creation debug:')
+    console.log('Session:', session)
+    console.log('Session user ID:', session?.user?.id)
+    console.log('Connection isMock:', connection.isMock)
+    
     if (!session) throw new Error('User not authenticated')
     
     if (connection.isMock) {
       return { success: false, message: 'Cannot create order in mock mode' }
+    }
+    
+    // Validate that cart exists and has items
+    if (!clientSideCart || !clientSideCart.items || !Array.isArray(clientSideCart.items)) {
+      return { 
+        success: false, 
+        message: `Invalid cart data. Please refresh your cart and try again.` 
+      }
+    }
+    
+    // Validate that all cart items have valid clientId
+    const invalidItems = clientSideCart.items.filter(item => !item.clientId || item.clientId.trim() === '')
+    if (invalidItems.length > 0) {
+      return { 
+        success: false, 
+        message: `Some items are missing required information. Please refresh your cart and try again.` 
+      }
+    }
+    
+    // Verify user exists in database
+    if (connection.prisma && session.user.id) {
+      const dbUser = await connection.prisma.user.findUnique({
+        where: { id: session.user.id }
+      })
+      console.log('Database user found:', dbUser)
+      
+      if (!dbUser) {
+        throw new Error(`User with ID ${session.user.id} not found in database`)
+      }
     }
     
     // recalculate price and delivery date on the server
@@ -28,10 +63,11 @@ export const createOrder = async (clientSideCart: Cart) => {
       session.user.id!
     )
     return {
-      success: true, message: 'Order placed successfully',
+      success: true, message: 'تم تأكيد الطلب بنجاح',
       data: { orderId: createdOrder.id },
     }
   } catch (error) {
+    console.error('❌ Order creation error:', error)
     return { success: false, message: formatError(error) }
   }
 }
@@ -39,6 +75,11 @@ export const createOrderFromCart = async (
   clientSideCart: Cart,
   userId: string
 ) => {
+  // Validate that cart exists and has items
+  if (!clientSideCart || !clientSideCart.items || !Array.isArray(clientSideCart.items)) {
+    throw new Error('Invalid cart data')
+  }
+  
   const connection = await connectToDatabase()
   
   if (connection.isMock) {
@@ -101,13 +142,13 @@ export const createOrderFromCart = async (
       },
       shippingAddress: {
         create: {
-          fullName: orderData.shippingAddress.fullName,
           street: orderData.shippingAddress.street,
-          city: orderData.shippingAddress.city,
-          postalCode: orderData.shippingAddress.postalCode,
-          country: orderData.shippingAddress.country,
           province: orderData.shippingAddress.province,
-          phone: orderData.shippingAddress.phone,
+          area: orderData.shippingAddress.area,
+          apartment: orderData.shippingAddress.apartment,
+          building: orderData.shippingAddress.building,
+          floor: orderData.shippingAddress.floor,
+          landmark: orderData.shippingAddress.landmark,
         }
       }
     },
@@ -135,7 +176,7 @@ export async function updateOrderToPaid(orderId: string) {
       where: { id: orderId },
       include: {
         user: {
-          select: { email: true, name: true }
+          select: { phone: true, name: true }
         }
       }
     })
@@ -152,7 +193,7 @@ export async function updateOrderToPaid(orderId: string) {
     
     if (!process.env.DATABASE_URL?.includes('localhost'))
       await updateProductStock(orderId)
-    if (order.user.email) await sendPurchaseReceipt({ order })
+    if (order.user.phone) await sendPurchaseReceipt({ order })
     revalidatePath(`/account/orders/${orderId}`)
     return { success: true, message: 'Order paid successfully' }
   } catch (err) {
@@ -208,7 +249,7 @@ export async function deliverOrder(orderId: string) {
       where: { id: orderId },
       include: {
         user: {
-          select: { email: true, name: true }
+          select: { phone: true, name: true }
         }
       }
     })
@@ -223,7 +264,7 @@ export async function deliverOrder(orderId: string) {
       }
     })
     
-    if (order.user.email) await sendAskReviewOrderItems({ order })
+    if (order.user.phone) await sendAskReviewOrderItems({ order })
     revalidatePath(`/account/orders/${orderId}`)
     return { success: true, message: 'Order delivered successfully' }
   } catch (err) {
@@ -390,14 +431,9 @@ export async function getOrderById(orderId: string) {
   
   if (connection.isMock) {
     console.log('📝 Mock mode: returning mock order by id')
-    // Return mock order from data.ts
-    const mockOrderIndex = parseInt(orderId.replace('mock-order-', '')) - 1
-    if (mockOrderIndex >= 0 && mockOrderIndex < data.orders.length) {
-      const mockOrder = {
-        ...data.orders[mockOrderIndex],
-        id: orderId,
-        createdAt: new Date(Date.now() - (mockOrderIndex * 24 * 60 * 60 * 1000)),
-      }
+    // Find mock order by exact ID match
+    const mockOrder = data.orders.find(order => order.id === orderId)
+    if (mockOrder) {
       return JSON.parse(JSON.stringify(mockOrder))
     }
     return null
@@ -409,112 +445,27 @@ export async function getOrderById(orderId: string) {
   }
   
   const order = await connection.prisma.order.findUnique({
-    where: { id: orderId }
+    where: { id: orderId },
+    include: {
+      shippingAddress: true,
+      orderItems: {
+        include: {
+          product: true
+        }
+      },
+      user: {
+        select: { name: true, phone: true }
+      }
+    }
   })
   return JSON.parse(JSON.stringify(order))
 }
 
-export async function createPayPalOrder(orderId: string) {
-  const connection = await connectToDatabase()
-  
-  if (connection.isMock) {
-    throw new Error('Cannot create PayPal order in mock mode')
-  }
-  
-  if (!connection.prisma) {
-    throw new Error('Database connection failed')
-  }
-  
-  try {
-    const order = await connection.prisma.order.findUnique({
-      where: { id: orderId }
-    })
-    if (order) {
-      const paypalOrder = await paypal.createOrder(Number(order.totalPrice))
-      await connection.prisma.order.update({
-        where: { id: orderId },
-        data: {
-          paymentResult: {
-            id: paypalOrder.id,
-            email_address: '',
-            status: '',
-            pricePaid: '0',
-          }
-        }
-      })
-      return {
-        success: true,
-        message: 'PayPal order created successfully',
-        data: paypalOrder.id,
-      }
-    } else {
-      throw new Error('Order not found')
-    }
-  } catch (err) {
-    return { success: false, message: formatError(err) }
-  }
-}
 
-export async function approvePayPalOrder(
-  orderId: string,
-  data: { orderID: string }
-) {
-  const connection = await connectToDatabase()
-  
-  if (connection.isMock) {
-    throw new Error('Cannot approve PayPal order in mock mode')
-  }
-  
-  if (!connection.prisma) {
-    throw new Error('Database connection failed')
-  }
-  
-  try {
-    const order = await connection.prisma.order.findUnique({
-      where: { id: orderId },
-      include: {
-        user: {
-          select: { email: true, name: true }
-        },
-        orderItems: true,
-        shippingAddress: true
-      }
-    })
-    if (!order) throw new Error('Order not found')
 
-    const captureData = await paypal.capturePayment(data.orderID)
-    if (
-      !captureData ||
-      captureData.id !== (order.paymentResult as any)?.id ||
-      captureData.status !== 'COMPLETED'
-    )
-      throw new Error('Error in paypal payment')
-    
-    await connection.prisma.order.update({
-      where: { id: orderId },
-      data: {
-        isPaid: true,
-        paidAt: new Date(),
-        paymentResult: {
-          id: captureData.id,
-          status: captureData.status,
-          email_address: captureData.payer.email_address,
-          pricePaid:
-            captureData.purchase_units[0]?.payments?.captures[0]?.amount?.value,
-        }
-      }
-    })
-    
-    await sendPurchaseReceipt({ order })
-    revalidatePath(`/account/orders/${orderId}`)
-    return {
-      success: true,
-      message: 'Your order has been successfully paid by PayPal',
-    }
-  } catch (err) {
-    return { success: false, message: formatError(err) }
-  }
-}
+
+
+
 
 export const calcDeliveryDateAndPrice = async ({
   items,
@@ -536,6 +487,11 @@ export const calcDeliveryDateAndPrice = async ({
         ? availableDeliveryDates.length - 1
         : deliveryDateIndex
     ]
+  
+  // Calculate expected delivery date (5 days from now)
+  const expectedDeliveryDate = new Date()
+  expectedDeliveryDate.setDate(expectedDeliveryDate.getDate() + 5)
+  
   const shippingPrice =
     !shippingAddress || !deliveryDate
       ? undefined
@@ -556,6 +512,7 @@ export const calcDeliveryDateAndPrice = async ({
       deliveryDateIndex === undefined
         ? availableDeliveryDates.length - 1
         : deliveryDateIndex,
+    expectedDeliveryDate,
     itemsPrice,
     shippingPrice,
     taxPrice,
@@ -593,9 +550,9 @@ export async function getOrderSummary(date: DateRange) {
           { date: '2024-03-10', totalSales: 78.17 },
         ],
         topSalesCategories: [
-          { _id: 'Pain Relief', totalSales: 3 },
-          { _id: 'Vitamins & Supplements', totalSales: 4 },
-          { _id: 'Allergy & Sinus', totalSales: 1 },
+          { _id: 'تسكين الآلام', totalSales: 3 },
+          { _id: 'فيتامينات ومكملات غذائية', totalSales: 4 },
+          { _id: 'الحساسية والجيوب الأنفية', totalSales: 1 },
         ],
         topSalesProducts: [
           { id: '1', label: 'Tylenol Extra Strength', image: '/images/p11-1.jpg', value: 25.98 },

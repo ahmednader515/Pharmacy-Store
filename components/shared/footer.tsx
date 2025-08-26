@@ -27,7 +27,7 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/search" className="text-gray-300 hover:text-white">
+                <Link href="/" className="text-gray-300 hover:text-white">
                   المنتجات
                 </Link>
               </li>
@@ -43,20 +43,16 @@ export default function Footer() {
             <h3 className="text-lg font-semibold text-right">خدمة العملاء</h3>
             <ul className="space-y-2 text-sm text-right">
               <li>
-                <Link href="/page/contact" className="text-gray-300 hover:text-white">
+                <Link href="/page/contact-us" className="text-gray-300 hover:text-white">
                   اتصل بنا
                 </Link>
               </li>
               <li>
                 <Link href="/page/shipping" className="text-gray-300 hover:text-white">
-                  معلومات الشحن
+                  معلومات التوصيل
                 </Link>
               </li>
-              <li>
-                <Link href="/page/returns" className="text-gray-300 hover:text-white">
-                  الإرجاع
-                </Link>
-              </li>
+
             </ul>
           </div>
 
@@ -69,7 +65,7 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/page/terms" className="text-gray-300 hover:text-white">
+                <Link href="/page/conditions-of-use" className="text-gray-300 hover:text-white">
                   شروط الخدمة
                 </Link>
               </li>

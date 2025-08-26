@@ -19,7 +19,7 @@ export const AVAILABLE_PAYMENT_METHODS = [
     isDefault: true,
   },
   {
-    name: 'Cash On Delivery',
+    name: 'دفع عند الاستلام',
     commission: 0,
     isDefault: true,
   },

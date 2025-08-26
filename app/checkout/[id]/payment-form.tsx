@@ -1,44 +1,26 @@
 'use client'
 
-import {
-  PayPalButtons,
-  PayPalScriptProvider,
-  usePayPalScriptReducer,
-} from '@paypal/react-paypal-js'
 import { Card, CardContent } from '@/components/ui/card'
-import { useToast } from '@/hooks/use-toast'
-import {
-  approvePayPalOrder,
-  createPayPalOrder,
-} from '@/lib/actions/order.actions'
 import { IOrderList } from '@/types'
 import { formatDateTime } from '@/lib/utils'
+import { useToast } from '@/hooks/use-toast'
 
 import CheckoutFooter from '../checkout-footer'
 import { redirect, useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import ProductPrice from '@/components/shared/product/product-price'
-import StripeForm from './stripe-form'
-import { Elements } from '@stripe/react-stripe-js'
-import { loadStripe } from '@stripe/stripe-js'
 
-const stripePromise = loadStripe(
-  process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY as string
-)
+
 export default function OrderDetailsForm({
   order,
-  paypalClientId,
-  clientSecret,
 }: {
   order: IOrderList
-  paypalClientId: string
-  isAdmin: boolean
-  clientSecret: string | null
 }) {
   const router = useRouter()
+  // Handle both mock data and database data structures
+  const shippingAddress = order.shippingAddress
+  const items = order.items || []
   const {
-    shippingAddress,
-    items,
     itemsPrice,
     taxPrice,
     shippingPrice,
@@ -52,60 +34,35 @@ export default function OrderDetailsForm({
   if (isPaid) {
     redirect(`/account/orders/${order.id}`)
   }
-  function PrintLoadingState() {
-    const [{ isPending, isRejected }] = usePayPalScriptReducer()
-    let status = ''
-    if (isPending) {
-      status = 'Loading PayPal...'
-    } else if (isRejected) {
-      status = 'Error in loading PayPal.'
-    }
-    return status
-  }
-  const handleCreatePayPalOrder = async () => {
-    const res = await createPayPalOrder(order.id)
-    if (!res.success)
-      return toast({
-        description: res.message,
-        variant: 'destructive',
-      })
-    return res.data
-  }
-  const handleApprovePayPalOrder = async (data: { orderID: string }) => {
-    const res = await approvePayPalOrder(order.id, data)
-    toast({
-      description: res.message,
-      variant: res.success ? 'default' : 'destructive',
-    })
-  }
+
 
   const CheckoutSummary = () => (
     <Card>
       <CardContent className='p-4'>
         <div>
-          <div className='text-lg font-bold'>Order Summary</div>
+          <div className='text-lg font-bold'>ملخص الطلب</div>
           <div className='space-y-2'>
             <div className='flex justify-between'>
-              <span>Items:</span>
+              <span>المنتجات:</span>
               <span>
                 {' '}
                 <ProductPrice price={itemsPrice} plain />
               </span>
             </div>
             <div className='flex justify-between'>
-              <span>Shipping & Handling:</span>
+              <span>التوصيل والمعالجة:</span>
               <span>
                 {shippingPrice === undefined ? (
                   '--'
                 ) : shippingPrice === 0 ? (
-                  'FREE'
+                  'مجاني'
                 ) : (
                   <ProductPrice price={shippingPrice} plain />
                 )}
               </span>
             </div>
             <div className='flex justify-between'>
-              <span> Tax:</span>
+              <span>الضريبة:</span>
               <span>
                 {taxPrice === undefined ? (
                   '--'
@@ -115,45 +72,26 @@ export default function OrderDetailsForm({
               </span>
             </div>
             <div className='flex justify-between  pt-1 font-bold text-lg'>
-              <span> Order Total:</span>
+              <span>المجموع الكلي:</span>
               <span>
                 {' '}
                 <ProductPrice price={totalPrice} plain />
               </span>
             </div>
 
-            {!isPaid && paymentMethod === 'PayPal' && (
-              <div>
-                <PayPalScriptProvider options={{ clientId: paypalClientId }}>
-                  <PrintLoadingState />
-                  <PayPalButtons
-                    createOrder={handleCreatePayPalOrder}
-                    onApprove={handleApprovePayPalOrder}
-                  />
-                </PayPalScriptProvider>
-              </div>
-            )}
-            {!isPaid && paymentMethod === 'Stripe' && clientSecret && (
-              <Elements
-                options={{
-                  clientSecret,
-                }}
-                stripe={stripePromise}
-              >
-                <StripeForm
-                  priceInCents={Math.round(order.totalPrice * 100)}
-                  orderId={order.id}
-                />
-              </Elements>
-            )}
-
-            {!isPaid && paymentMethod === 'Cash On Delivery' && (
+            {!isPaid && (paymentMethod === 'دفع عند الاستلام' || paymentMethod === 'الدفع عند الاستلام عن طريق الفيزا') && (
               <Button
                 className='w-full rounded-full'
                 onClick={() => router.push(`/account/orders/${order.id}`)}
               >
-                View Order
+                عرض الطلب
               </Button>
+            )}
+
+            {!isPaid && paymentMethod !== 'دفع عند الاستلام' && paymentMethod !== 'الدفع عند الاستلام عن طريق الفيزا' && (
+              <div className='text-red-500 text-center p-2'>
+                طريقة دفع غير معروفة: {paymentMethod}
+              </div>
             )}
           </div>
         </div>
@@ -161,22 +99,36 @@ export default function OrderDetailsForm({
     </Card>
   )
 
+  // Debug: Log order data to console
+  console.log('Order data:', order)
+  console.log('Shipping address:', shippingAddress)
+  console.log('Items:', items)
+  console.log('Payment method:', paymentMethod)
+  console.log('Is paid:', isPaid)
+
   return (
-    <main className='max-w-6xl mx-auto'>
+    <main className='max-w-6xl mx-auto' dir='rtl'>
       <div className='grid md:grid-cols-4 gap-6'>
         <div className='md:col-span-3'>
           {/* Shipping Address */}
           <div>
             <div className='grid md:grid-cols-3 my-3 pb-3'>
               <div className='text-lg font-bold'>
-                <span>Shipping Address</span>
+                <span>عنوان التوصيل</span>
               </div>
               <div className='col-span-2'>
-                <p>
-                  {shippingAddress.fullName} <br />
-                  {shippingAddress.street} <br />
-                  {`${shippingAddress.city}, ${shippingAddress.province}, ${shippingAddress.postalCode}, ${shippingAddress.country}`}
-                </p>
+                {shippingAddress ? (
+                  <p>
+                    {shippingAddress.street || 'غير متوفر'} <br />
+                    {shippingAddress.building && `${shippingAddress.building}, `}
+                    {shippingAddress.apartment && `${shippingAddress.apartment}, `}
+                    {shippingAddress.floor && `${shippingAddress.floor}, `}
+                    {`${shippingAddress.area || 'غير متوفر'}, ${shippingAddress.province || 'غير متوفر'}`}
+                    {shippingAddress.landmark && <><br />{shippingAddress.landmark}</>}
+                  </p>
+                ) : (
+                  <p>عنوان التوصيل غير متوفر</p>
+                )}
               </div>
             </div>
           </div>
@@ -185,32 +137,14 @@ export default function OrderDetailsForm({
           <div className='border-y'>
             <div className='grid md:grid-cols-3 my-3 pb-3'>
               <div className='text-lg font-bold'>
-                <span>Payment Method</span>
+                <span>طريقة الدفع</span>
               </div>
               <div className='col-span-2'>
-                <p>{paymentMethod}</p>
+                <p>{paymentMethod || 'غير محدد'}</p>
               </div>
             </div>
           </div>
 
-          <div className='grid md:grid-cols-3 my-3 pb-3'>
-            <div className='flex text-lg font-bold'>
-              <span>Items and shipping</span>
-            </div>
-            <div className='col-span-2'>
-              <p>
-                Delivery date:
-                {formatDateTime(expectedDeliveryDate).dateOnly}
-              </p>
-              <ul>
-                {items.map((item) => (
-                  <li key={item.slug}>
-                    {item.name} x {item.quantity} = {item.price}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
           <div className='block md:hidden'>
             <CheckoutSummary />
           </div>

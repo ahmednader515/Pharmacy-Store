@@ -17,7 +17,7 @@ const users: IUserInput[] = [
       country: 'Egypt',
       phone: '123-456-7890',
     },
-    paymentMethod: 'Stripe',
+    paymentMethod: 'دفع عند الاستلام',
   },
   {
     name: 'Jane',
@@ -33,7 +33,7 @@ const users: IUserInput[] = [
       country: 'Egypt',
       phone: '123-456-7890',
     },
-    paymentMethod: 'Cash On Delivery',
+    paymentMethod: 'دفع عند الاستلام',
   },
   {
     name: 'Jack',
@@ -49,7 +49,7 @@ const users: IUserInput[] = [
       country: 'Egypt',
       phone: '123-456-7890',
     },
-    paymentMethod: 'PayPal',
+    paymentMethod: 'دفع عند الاستلام',
   },
   {
     name: 'Sarah',
@@ -65,7 +65,7 @@ const users: IUserInput[] = [
       country: 'USA',
       phone: '123-456-7890',
     },
-    paymentMethod: 'Cash On Delivery',
+    paymentMethod: 'دفع عند الاستلام',
   },
   {
     name: 'Michael',
@@ -81,7 +81,7 @@ const users: IUserInput[] = [
       country: 'USA',
       phone: '123-456-7890',
     },
-    paymentMethod: 'PayPal',
+    paymentMethod: 'دفع عند الاستلام',
   },
   {
     name: 'Emily',
@@ -97,7 +97,7 @@ const users: IUserInput[] = [
       country: 'USA',
       phone: '123-456-7890',
     },
-    paymentMethod: 'Stripe',
+    paymentMethod: 'دفع عند الاستلام',
   },
   {
     name: 'Alice',
@@ -113,7 +113,7 @@ const users: IUserInput[] = [
       country: 'USA',
       phone: '123-456-7890',
     },
-    paymentMethod: 'Cash On Delivery',
+    paymentMethod: 'دفع عند الاستلام',
   },
   {
     name: 'Tom',
@@ -129,7 +129,7 @@ const users: IUserInput[] = [
       country: 'USA',
       phone: '123-456-7890',
     },
-    paymentMethod: 'Stripe',
+    paymentMethod: 'دفع عند الاستلام',
   },
   {
     name: 'Linda',
@@ -145,7 +145,7 @@ const users: IUserInput[] = [
       country: 'USA',
       phone: '123-456-7890',
     },
-    paymentMethod: 'PayPal',
+    paymentMethod: 'دفع عند الاستلام',
   },
   {
     name: 'George',
@@ -161,7 +161,7 @@ const users: IUserInput[] = [
       country: 'USA',
       phone: '123-456-7890',
     },
-    paymentMethod: 'Stripe',
+    paymentMethod: 'دفع عند الاستلام',
   },
   {
     name: 'Jessica',
@@ -177,7 +177,7 @@ const users: IUserInput[] = [
       country: 'USA',
       phone: '123-456-7890',
     },
-    paymentMethod: 'Cash On Delivery',
+    paymentMethod: 'دفع عند الاستلام',
   },
   {
     name: 'Chris',
@@ -193,7 +193,7 @@ const users: IUserInput[] = [
       country: 'USA',
       phone: '123-456-7890',
     },
-    paymentMethod: 'PayPal',
+    paymentMethod: 'دفع عند الاستلام',
   },
   {
     name: 'Samantha',
@@ -209,7 +209,7 @@ const users: IUserInput[] = [
       country: 'USA',
       phone: '123-456-7890',
     },
-    paymentMethod: 'Stripe',
+    paymentMethod: 'دفع عند الاستلام',
   },
   {
     name: 'David',
@@ -225,7 +225,7 @@ const users: IUserInput[] = [
       country: 'USA',
       phone: '123-456-7890',
     },
-    paymentMethod: 'Cash On Delivery',
+    paymentMethod: 'دفع عند الاستلام',
   },
   {
     name: 'Anna',
@@ -241,7 +241,7 @@ const users: IUserInput[] = [
       country: 'USA',
       phone: '123-456-7890',
     },
-    paymentMethod: 'PayPal',
+    paymentMethod: 'دفع عند الاستلام',
   },
 ]
 
@@ -249,7 +249,7 @@ const products: IProductInput[] = [
   {
     name: 'Tylenol Extra Strength Acetaminophen 500mg',
     slug: toSlug('Tylenol Extra Strength Acetaminophen 500mg'),
-    category: 'Pain Relief',
+    category: 'تسكين الآلام',
     images: ['/images/p11-1.jpg', '/images/p11-2.jpg'],
     tags: ['best-seller', 'pain-relief'],
     isPublished: true,
@@ -275,7 +275,7 @@ const products: IProductInput[] = [
   {
     name: 'Advil Ibuprofen 200mg Tablets',
     slug: toSlug('Advil Ibuprofen 200mg Tablets'),
-    category: 'Pain Relief',
+    category: 'تسكين الآلام',
     images: ['/images/p12-1.jpg', '/images/p12-2.jpg'],
     tags: ['featured', 'pain-relief'],
     isPublished: true,
@@ -301,7 +301,7 @@ const products: IProductInput[] = [
   {
     name: 'Centrum Silver Multivitamin for Adults 50+',
     slug: toSlug('Centrum Silver Multivitamin for Adults 50+'),
-    category: 'Vitamins & Supplements',
+    category: 'فيتامينات ومكملات غذائية',
     brand: 'Centrum',
     images: ['/images/p13-1.jpg', '/images/p13-2.jpg'],
     tags: ['best-seller', 'vitamins'],
@@ -327,7 +327,7 @@ const products: IProductInput[] = [
   {
     name: 'Claritin 24-Hour Non-Drowsy Allergy Relief',
     slug: toSlug('Claritin 24-Hour Non-Drowsy Allergy Relief'),
-    category: 'Allergy & Sinus',
+    category: 'الحساسية والجيوب الأنفية',
     images: ['/images/p14-1.jpg', '/images/p14-2.jpg'],
     tags: ['featured', 'allergy'],
     isPublished: true,
@@ -353,7 +353,7 @@ const products: IProductInput[] = [
   {
     name: 'Zinc 50mg Immune Support Supplements',
     slug: toSlug('Zinc 50mg Immune Support Supplements'),
-    category: 'Vitamins & Supplements',
+    category: 'فيتامينات ومكملات غذائية',
     images: ['/images/p15-1.jpg', '/images/p15-2.jpg'],
     tags: ['immune-support', 'supplements'],
     isPublished: true,
@@ -379,7 +379,7 @@ const products: IProductInput[] = [
   {
     name: 'Pepto-Bismol Liquid Upset Stomach Relief',
     slug: toSlug('Pepto-Bismol Liquid Upset Stomach Relief'),
-    category: 'Digestive Health',
+    category: 'صحة الجهاز الهضمي',
     images: ['/images/p16-1.jpg', '/images/p16-2.jpg'],
     tags: ['digestive', 'stomach-relief'],
     isPublished: true,
@@ -405,7 +405,7 @@ const products: IProductInput[] = [
   {
     name: 'Vitamin D3 2000 IU Softgels',
     slug: toSlug('Vitamin D3 2000 IU Softgels'),
-    category: 'Vitamins & Supplements',
+    category: 'فيتامينات ومكملات غذائية',
     images: ['/images/p17-1.jpg', '/images/p17-2.jpg'],
     tags: ['vitamins', 'bone-health'],
     isPublished: true,
@@ -431,7 +431,7 @@ const products: IProductInput[] = [
   {
     name: 'Mucinex DM Extended-Release Tablets',
     slug: toSlug('Mucinex DM Extended-Release Tablets'),
-    category: 'Cold & Flu',
+    category: 'نزلات البرد والإنفلونزا',
     images: ['/images/p18-1.jpg', '/images/p18-2.jpg'],
     tags: ['cold-flu', 'cough-relief'],
     isPublished: true,
@@ -457,7 +457,7 @@ const products: IProductInput[] = [
   {
     name: 'Fish Oil Omega-3 1000mg Softgels',
     slug: toSlug('Fish Oil Omega-3 1000mg Softgels'),
-    category: 'Vitamins & Supplements',
+    category: 'فيتامينات ومكملات غذائية',
     images: ['/images/p19-1.jpg', '/images/p19-2.jpg'],
     tags: ['omega-3', 'heart-health'],
     isPublished: true,
@@ -483,7 +483,7 @@ const products: IProductInput[] = [
   {
     name: 'Bayer Aspirin 325mg Tablets',
     slug: toSlug('Bayer Aspirin 325mg Tablets'),
-    category: 'Pain Relief',
+    category: 'تسكين الآلام',
     images: ['/images/p20-1.jpg', '/images/p20-2.jpg'],
     tags: ['pain-relief', 'heart-health'],
     isPublished: true,
@@ -509,9 +509,14 @@ const products: IProductInput[] = [
 ]
 const orders = [
   {
-    userId: 'user-1', // This will be replaced with actual user ID during seeding
+    id: 'mock-order-1',
+    userId: 'user-1',
+    user: {
+      name: 'John Doe',
+      phone: '+201234567890'
+    },
     expectedDeliveryDate: new Date(Date.now() + 5 * 24 * 60 * 60 * 1000), // 5 days from now
-    paymentMethod: 'Stripe',
+    paymentMethod: 'دفع عند الاستلام',
     itemsPrice: 45.97,
     shippingPrice: 4.99,
     taxPrice: 3.68,
@@ -519,29 +524,45 @@ const orders = [
     isPaid: true,
     paidAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000), // 2 days ago
     isDelivered: false,
+    shippingAddress: {
+      street: '111 Tahrir Square',
+      province: 'القاهرة',
+      area: 'وسط البلد',
+      apartment: 'Apt 101',
+      building: 'Building A',
+      floor: '1st Floor',
+      landmark: 'Near Tahrir Square'
+    },
     orderItems: [
       {
+        id: 'item-1',
         productId: 'product-1',
         name: 'Tylenol Extra Strength Acetaminophen 500mg',
         image: '/images/p11-1.jpg',
         price: 12.99,
         quantity: 2,
-        category: 'Pain Relief'
+        category: 'تسكين الآلام'
       },
       {
+        id: 'item-2',
         productId: 'product-2',
         name: 'Advil Ibuprofen 200mg Tablets',
         image: '/images/p12-1.jpg',
         price: 14.99,
         quantity: 1,
-        category: 'Pain Relief'
+        category: 'تسكين الآلام'
       }
     ]
   },
   {
+    id: 'mock-order-2',
     userId: 'user-2',
+    user: {
+      name: 'Jane Harris',
+      phone: '+201234567891'
+    },
     expectedDeliveryDate: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
-    paymentMethod: 'PayPal',
+    paymentMethod: 'دفع عند الاستلام',
     itemsPrice: 32.98,
     shippingPrice: 4.99,
     taxPrice: 2.54,
@@ -550,59 +571,141 @@ const orders = [
     paidAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000),
     isDelivered: true,
     deliveredAt: new Date(Date.now() - 0.5 * 24 * 60 * 60 * 1000),
+    shippingAddress: {
+      street: '222 Zamalek',
+      province: 'القاهرة',
+      area: 'الزمالك',
+      apartment: 'Apt 202',
+      building: 'Building B',
+      floor: '2nd Floor',
+      landmark: 'Near Nile River'
+    },
     orderItems: [
       {
+        id: 'item-3',
         productId: 'product-3',
         name: 'Centrum Silver Multivitamin for Adults 50+',
         image: '/images/p13-1.jpg',
         price: 18.99,
         quantity: 1,
-        category: 'Vitamins & Supplements'
+        category: 'فيتامينات ومكملات غذائية'
       },
       {
+        id: 'item-4',
         productId: 'product-4',
         name: 'Claritin 24-Hour Non-Drowsy Allergy Relief',
         image: '/images/p14-1.jpg',
         price: 16.99,
         quantity: 1,
-        category: 'Allergy & Sinus'
+        category: 'الحساسية والجيوب الأنفية'
       }
     ]
   },
   {
+    id: 'mock-order-3',
     userId: 'user-3',
+    user: {
+      name: 'Jack Ryan',
+      phone: '+201234567892'
+    },
     expectedDeliveryDate: new Date(Date.now() + 4 * 24 * 60 * 60 * 1000),
-    paymentMethod: 'Cash On Delivery',
+    paymentMethod: 'دفع عند الاستلام',
     itemsPrice: 67.96,
     shippingPrice: 4.99,
     taxPrice: 5.22,
     totalPrice: 78.17,
     isPaid: false,
     isDelivered: false,
+    shippingAddress: {
+      street: '333 Maadi',
+      province: 'القاهرة',
+      area: 'المعادي',
+      apartment: 'Apt 303',
+      building: 'Building C',
+      floor: '3rd Floor',
+      landmark: 'Near Maadi Metro Station'
+    },
     orderItems: [
       {
+        id: 'item-5',
         productId: 'product-5',
         name: 'Zinc 50mg Immune Support Supplements',
         image: '/images/p15-1.jpg',
         price: 11.99,
         quantity: 2,
-        category: 'Vitamins & Supplements'
+        category: 'فيتامينات ومكملات غذائية'
       },
       {
+        id: 'item-6',
         productId: 'product-6',
         name: 'Pepto-Bismol Liquid Upset Stomach Relief',
         image: '/images/p16-1.jpg',
         price: 8.99,
         quantity: 1,
-        category: 'Digestive Health'
+        category: 'صحة الجهاز الهضمي'
       },
       {
+        id: 'item-7',
         productId: 'product-7',
         name: 'Vitamin D3 2000 IU Softgels',
         image: '/images/p17-1.jpg',
         price: 13.99,
         quantity: 2,
-        category: 'Vitamins & Supplements'
+        category: 'فيتامينات ومكملات غذائية'
+      }
+    ]
+  },
+  {
+    id: 'mock-order-4',
+    userId: 'user-1',
+    user: {
+      name: 'John Doe',
+      phone: '+201234567890'
+    },
+    expectedDeliveryDate: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000), // 2 days from now
+    paymentMethod: 'دفع عند الاستلام',
+    itemsPrice: 89.95,
+    shippingPrice: 0, // Free shipping
+    taxPrice: 6.75,
+    totalPrice: 96.70,
+    isPaid: false,
+    isDelivered: false,
+    shippingAddress: {
+      street: '111 Tahrir Square',
+      province: 'القاهرة',
+      area: 'وسط البلد',
+      apartment: 'Apt 101',
+      building: 'Building A',
+      floor: '1st Floor',
+      landmark: 'Near Tahrir Square'
+    },
+    orderItems: [
+      {
+        id: 'item-8',
+        productId: 'product-8',
+        name: 'Omega-3 Fish Oil 1000mg Softgels',
+        image: '/images/p21-1.jpg',
+        price: 24.99,
+        quantity: 2,
+        category: 'فيتامينات ومكملات غذائية'
+      },
+      {
+        id: 'item-9',
+        productId: 'product-9',
+        name: 'Probiotic 50 Billion CFU Daily Supplement',
+        image: '/images/p22-1.jpg',
+        price: 19.99,
+        quantity: 1,
+        category: 'صحة الجهاز الهضمي'
+      },
+      {
+        id: 'item-10',
+        productId: 'product-10',
+        name: 'Magnesium 400mg Natural Calm Supplement',
+        image: '/images/p23-1.jpg',
+        price: 24.99,
+        quantity: 1,
+        category: 'فيتامينات ومكملات غذائية'
       }
     ]
   }
@@ -710,14 +813,14 @@ const data: Data = {
     {
       title: 'About Us',
       slug: 'about-us',
-      content: `Welcome to MediCare Pharmacy, your trusted partner in health and wellness. Since our founding, we have been committed to providing the highest quality medications, health products, and personalized care to our community.
+      content: `Welcome to الليثي صيدلية, your trusted partner in health and wellness. Since our founding, we have been committed to providing the highest quality medications, health products, and personalized care to our community.
 
-At MediCare Pharmacy, we understand that your health is your most valuable asset. That's why we've built our reputation on trust, expertise, and a deep commitment to your well-being. Our team of licensed pharmacists and healthcare professionals is here to ensure you receive the right medications, proper guidance, and the care you deserve.
+At الليثي صيدلية, we understand that your health is your most valuable asset. That's why we've built our reputation on trust, expertise, and a deep commitment to your well-being. Our team of licensed pharmacists and healthcare professionals is here to ensure you receive the right medications, proper guidance, and the care you deserve.
 
 **Our Mission**
 To provide accessible, reliable, and professional pharmaceutical services that enhance the health and quality of life for our customers. We strive to be your first choice for all your medication and health product needs.
 
-**Why Choose MediCare Pharmacy?**
+**Why Choose الليثي صيدلية?**
 - **Licensed Pharmacists**: Our team of experienced pharmacists is available to answer your questions and provide medication counseling
 - **Quality Products**: We carry only FDA-approved medications and high-quality health products from trusted manufacturers
 - **Convenient Service**: Easy online ordering, prescription refills, and fast delivery to your doorstep
@@ -732,7 +835,7 @@ To provide accessible, reliable, and professional pharmaceutical services that e
 - Health screenings and consultations
 - Immunization services
 
-Thank you for choosing MediCare Pharmacy. Your health is our priority, and we're here to serve you with care, expertise, and dedication.`,
+Thank you for choosing الليثي صيدلية. Your health is our priority, and we're here to serve you with care, expertise, and dedication.`,
       isPublished: true,
     },
     {
@@ -758,7 +861,7 @@ We look forward to assisting you! Your satisfaction is our priority.
     {
       title: 'Help',
       slug: 'help',
-      content: `Welcome to MediCare Pharmacy's Help Center! We're here to assist you with all your pharmaceutical needs and questions. Whether you need help with prescriptions, medication information, or general pharmacy services, our comprehensive help resources are designed to provide you with the information you need.
+      content: `Welcome to الليثي صيدلية's Help Center! We're here to assist you with all your pharmaceutical needs and questions. Whether you need help with prescriptions, medication information, or general صيدلية services, our comprehensive help resources are designed to provide you with the information you need.
 
 **Prescription Services**
 Managing your prescriptions is easy with our online platform. You can:
@@ -795,7 +898,7 @@ Managing your prescriptions is easy with our online platform. You can:
 For medical emergencies, call 911 immediately. For urgent medication questions outside business hours, call our 24-hour pharmacist hotline at +1 (555) 123-4568.
 
 **Contact Support**
-Our pharmacy team is available to help with any questions about your medications, orders, or general health information. Contact us via phone, email, or live chat during business hours.`,
+Our صيدلية team is available to help with any questions about your medications, orders, or general health information. Contact us via phone, email, or live chat during business hours.`,
       isPublished: true,
     },
     {
@@ -820,11 +923,11 @@ We strive to ensure all product descriptions, pricing, and availability informat
     {
       title: 'Customer Service',
       slug: 'customer-service',
-      content: `At MediCare Pharmacy, we're committed to providing exceptional customer service and support for all your pharmaceutical needs. Our dedicated team is here to help you with any questions, concerns, or assistance you may need.
+      content: `At الليثي صيدلية, we're committed to providing exceptional customer service and support for all your pharmaceutical needs. Our dedicated team is here to help you with any questions, concerns, or assistance you may need.
 
 **Contact Information**
 - **Phone**: +1 (555) 123-4567
-- **Email**: customer.service@medicare-pharmacy.com
+- **Email**: customer.service@الليثي-صيدلية.com
 - **Address**: 456 Health Plaza, Medical District, CA 90210
 - **Hours**: Monday-Friday 8:00 AM - 8:00 PM, Saturday 9:00 AM - 6:00 PM, Sunday 10:00 AM - 4:00 PM
 
@@ -1073,81 +1176,108 @@ For questions about shipping, please contact our customer service team.`,
         pageSize: 9,
       },
       site: {
-        name: 'MediCare Pharmacy',
+        name: 'صيدلية الليثي',
         description:
-          'MediCare Pharmacy - Your trusted online pharmacy for prescription medications, over-the-counter drugs, health supplements, and wellness products.',
-        keywords: 'Pharmacy, Medications, Prescription Drugs, Health Supplements, Wellness, Online Pharmacy',
-        url: 'https://medicare-pharmacy.com',
+          'صيدلية الليثي - صيدليتك الموثوقة عبر الإنترنت للأدوية الموصوفة، والأدوية التي لا تحتاج وصفة طبية، والمكملات الغذائية، ومنتجات العافية.',
+        keywords: 'صيدلية، أدوية، أدوية موصوفة، مكملات غذائية، عافية، صيدلية عبر الإنترنت',
+        url: 'https://الليثي-صيدلية.com',
         logo: '/icons/logo.svg',
-        slogan: 'Your Health, Our Priority.',
-        author: 'MediCare Pharmacy',
-        copyright: '2000-2024, MediCare Pharmacy, Inc. All rights reserved.',
-        email: 'info@medicare-pharmacy.com',
+        slogan: 'صحتك أولويتنا.',
+        author: 'صيدلية الليثي',
+        copyright: '2000-2024، صيدلية الليثي، جميع الحقوق محفوظة.',
+        email: 'info@الليثي-صيدلية.com',
         address: '456 Health Plaza, Medical District, CA 90210',
         phone: '+1 (555) 123-4567',
       },
       carousels: [
         {
-          title: 'Essential Medications & Prescriptions',
-          buttonCaption: 'Shop Now',
+          title: 'تسكين الآلام',
+          buttonCaption: 'تسوق الآن',
           image: '/images/banner3.jpg',
-          url: '/search?category=Prescription Medications',
+          url: '/search?category=تسكين الآلام',
         },
         {
-          title: 'Over-the-Counter Health Products',
-          buttonCaption: 'Shop Now',
+          title: 'الحساسية والجيوب الأنفية',
+          buttonCaption: 'تسوق الآن',
           image: '/images/banner1.jpg',
-          url: '/search?category=Over-the-Counter',
+          url: '/search?category=الحساسية والجيوب الأنفية',
         },
         {
-          title: 'Vitamins & Health Supplements',
-          buttonCaption: 'See More',
+          title: 'الفيتامينات والمكملات الغذائية',
+          buttonCaption: 'شاهد المزيد',
           image: '/images/banner2.jpg',
-          url: '/search?category=Vitamins & Supplements',
+          url: '/search?category=فيتامينات ومكملات غذائية',
         },
       ],
       availableLanguages: [
+        { code: 'ar-SA', name: 'العربية' },
         { code: 'en-US', name: 'English' }
       ],
-      defaultLanguage: 'en-US',
+      defaultLanguage: 'ar-SA',
       availableCurrencies: [
         {
-          name: 'United States Dollar',
-          code: 'USD',
-          symbol: '$',
+          name: 'الجنيه المصري',
+          code: 'EGP',
+          symbol: 'E£',
           convertRate: 1,
         },
-        { name: 'Euro', code: 'EUR', symbol: '€', convertRate: 0.96 },
-        { name: 'UAE Dirham', code: 'AED', symbol: 'AED', convertRate: 3.67 },
+        {
+          name: 'الدولار الأمريكي',
+          code: 'USD',
+          symbol: '$',
+          convertRate: 0.032,
+        },
+        { name: 'اليورو', code: 'EUR', symbol: '€', convertRate: 0.030 },
+        { name: 'الدرهم الإماراتي', code: 'AED', symbol: 'AED', convertRate: 0.118 },
       ],
-      defaultCurrency: 'USD',
+      defaultCurrency: 'EGP',
       availablePaymentMethods: [
-        { name: 'PayPal', commission: 0 },
-        { name: 'Stripe', commission: 0 },
-        { name: 'Cash On Delivery', commission: 0 },
+        { name: 'دفع عند الاستلام', commission: 0 },
+        { name: 'الدفع عند الاستلام عن طريق الفيزا', commission: 0 },
       ],
-      defaultPaymentMethod: 'PayPal',
+      defaultPaymentMethod: 'دفع عند الاستلام',
       availableDeliveryDates: [
         {
-          name: 'Tomorrow',
-          daysToDeliver: 1,
-          shippingPrice: 12.9,
-          freeShippingMinPrice: 0,
-        },
-        {
-          name: 'Next 3 Days',
-          daysToDeliver: 3,
-          shippingPrice: 6.9,
-          freeShippingMinPrice: 0,
-        },
-        {
-          name: 'Next 5 Days',
+          name: 'خلال 5 أيام',
           daysToDeliver: 5,
           shippingPrice: 4.9,
           freeShippingMinPrice: 35,
         },
       ],
-      defaultDeliveryDate: 'Next 5 Days',
+      defaultDeliveryDate: 'خلال 5 أيام',
+      // New delivery, tax, and pricing settings
+      deliverySettings: {
+        deliveryTimeHours: 4,
+        deliveryPrice: 4.99,
+        freeShippingThreshold: 50,
+      },
+      taxSettings: {
+        taxRate: 7.5,
+        taxIncluded: false,
+        taxExemptCategories: ['prescription-medications', 'medical-devices'],
+        taxExemptThreshold: 0,
+      },
+      productPricing: {
+        defaultMarkup: 30,
+        bulkDiscountThreshold: 5,
+        bulkDiscountRate: 10,
+        seasonalDiscounts: [
+          {
+            name: 'Winter Sale',
+            startDate: '2024-12-01',
+            endDate: '2024-12-31',
+            discountRate: 15,
+            applicableCategories: ['vitamins', 'supplements', 'cold-flu'],
+          },
+          {
+            name: 'Summer Wellness',
+            startDate: '2024-06-01',
+            endDate: '2024-08-31',
+            discountRate: 20,
+            applicableCategories: ['sunscreen', 'hydration', 'vitamins'],
+          },
+        ],
+      },
     },
   ],
 }

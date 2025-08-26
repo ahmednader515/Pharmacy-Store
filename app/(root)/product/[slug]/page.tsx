@@ -4,6 +4,7 @@ import { getProductBySlug } from '@/lib/actions/product.actions'
 import ProductGallery from '@/components/shared/product/product-gallery'
 import ProductPrice from '@/components/shared/product/product-price'
 import AddToCart from '@/components/shared/product/add-to-cart'
+import AddToBrowsingHistory from '@/components/shared/product/add-to-browsing-history'
 import Rating from '@/components/shared/product/rating'
 import ReviewList from './review-list'
 import { Separator } from '@/components/ui/separator'
@@ -23,7 +24,16 @@ export default async function ProductPage({ params }: ProductPageProps) {
   }
 
   return (
-    <div className='container mx-auto px-4 py-8'>
+    <div className='container mx-auto px-4 py-8' dir="rtl">
+      {/* Track browsing history */}
+      <AddToBrowsingHistory 
+        id={product.id} 
+        category={product.category}
+        name={product.name}
+        image={product.images[0]}
+        slug={product.slug}
+      />
+      
       <div className='grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12'>
         {/* Product Images */}
         <div>
@@ -35,9 +45,9 @@ export default async function ProductPage({ params }: ProductPageProps) {
           <div>
             <h1 className='text-3xl font-bold mb-2'>{product.name}</h1>
             <div className='flex items-center gap-2 mb-4'>
-              <Rating rating={product.rating} />
+              <Rating rating={product.avgRating} />
               <span className='text-sm text-muted-foreground'>
-                ({product.numReviews} reviews)
+                ({product.numReviews} تقييم)
               </span>
             </div>
             <ProductPrice 
@@ -59,23 +69,15 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
           <div className='space-y-4'>
             <div>
-              <h3 className='font-semibold mb-2'>Product Details</h3>
+              <h3 className='font-semibold mb-2'>تفاصيل المنتج</h3>
               <div className='grid grid-cols-2 gap-4 text-sm'>
                 <div>
-                  <span className='text-muted-foreground'>Category:</span>
-                  <span className='ml-2'>{product.category}</span>
+                  <span className='text-muted-foreground'>الفئة:</span>
+                  <span className='mr-2'>{product.category}</span>
                 </div>
                 <div>
-                  <span className='text-muted-foreground'>Brand:</span>
-                  <span className='ml-2'>{product.brand}</span>
-                </div>
-                <div>
-                  <span className='text-muted-foreground'>Stock:</span>
-                  <span className='ml-2'>{product.stock} available</span>
-                </div>
-                <div>
-                  <span className='text-muted-foreground'>SKU:</span>
-                  <span className='ml-2'>{product.sku}</span>
+                  <span className='text-muted-foreground'>العلامة التجارية:</span>
+                  <span className='mr-2'>{product.brand}</span>
                 </div>
               </div>
             </div>
@@ -86,7 +88,9 @@ export default async function ProductPage({ params }: ProductPageProps) {
       {/* Reviews Section */}
       <div className='mb-12'>
         <Separator className='mb-8' />
-        <h2 className='text-2xl font-bold mb-6'>Customer Reviews</h2>
+        <h2 className='text-2xl font-bold mb-6'>تقييمات العملاء</h2>
+        
+        {/* Review List */}
         <ReviewList productId={product.id} />
       </div>
     </div>

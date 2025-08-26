@@ -5,7 +5,7 @@ import { Metadata } from 'next'
 import Link from 'next/link'
 import React from 'react'
 
-const PAGE_TITLE = 'Your Account'
+const PAGE_TITLE = 'حسابك'
 export const metadata: Metadata = {
   title: PAGE_TITLE,
 }
@@ -21,9 +21,9 @@ export default function AccountPage() {
                 <PackageCheckIcon className='w-12 h-12' />
               </div>
               <div>
-                <h2 className='text-xl font-bold'>Orders</h2>
+                <h2 className='text-xl font-bold'>الطلبات</h2>
                 <p className='text-muted-foreground'>
-                  Track, return, cancel an order, download invoice or buy again
+                  تتبع، إرجاع، إلغاء طلب، تحميل الفاتورة أو الشراء مرة أخرى
                 </p>
               </div>
             </CardContent>
@@ -37,9 +37,9 @@ export default function AccountPage() {
                 <User className='w-12 h-12' />
               </div>
               <div>
-                <h2 className='text-xl font-bold'>Login & security</h2>
+                <h2 className='text-xl font-bold'>تسجيل الدخول والأمان</h2>
                 <p className='text-muted-foreground'>
-                  Manage password, email and mobile number
+                  إدارة كلمة المرور والبريد الإلكتروني ورقم الهاتف
                 </p>
               </div>
             </CardContent>
@@ -53,9 +53,9 @@ export default function AccountPage() {
                 <Home className='w-12 h-12' />
               </div>
               <div>
-                <h2 className='text-xl font-bold'>Addresses</h2>
+                <h2 className='text-xl font-bold'>العناوين</h2>
                 <p className='text-muted-foreground'>
-                  Edit, remove or set default address
+                  تعديل، إزالة أو تعيين العنوان الافتراضي
                 </p>
               </div>
             </CardContent>

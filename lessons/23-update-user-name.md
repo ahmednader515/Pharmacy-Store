@@ -33,7 +33,7 @@ export async function updateUserName(user: IUserName) {
     const updatedUser = await currentUser.save()
     return {
       success: true,
-      message: 'User updated successfully',
+      message: 'تم تغير الأسم',
       data: JSON.parse(JSON.stringify(updatedUser)),
     }
   } catch (error) {

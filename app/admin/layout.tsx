@@ -4,6 +4,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import AdminNav from './admin-nav'
 import Menu from '@/components/shared/header/menu'
+import Footer from '@/components/shared/footer'
 import data from '@/lib/data'
 
 export default async function AdminLayout({
@@ -17,7 +18,7 @@ export default async function AdminLayout({
   const { site } = data.settings[0];
   return (
     <>
-      <div className='flex flex-col rtl admin-container' style={{ fontFamily: 'Cairo, sans-serif' }}>
+      <div className='flex flex-col min-h-screen rtl admin-container' style={{ fontFamily: 'Cairo, sans-serif' }}>
         <div className='bg-black text-white'>
           <div className='flex h-16 items-center px-2 md:px-4'>
             <Link href='/'>
@@ -42,7 +43,8 @@ export default async function AdminLayout({
             </div>
           </div>
         </div>
-        <div className='flex-1 p-4 rtl admin-container' style={{ fontFamily: 'Cairo, sans-serif' }}>{children}</div>
+        <main className='flex-1 p-4 rtl admin-container' style={{ fontFamily: 'Cairo, sans-serif' }}>{children}</main>
+        <Footer />
       </div>
     </>
   )

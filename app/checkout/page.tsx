@@ -4,7 +4,7 @@ import { auth } from '@/auth'
 import { redirect } from 'next/navigation'
 
 export const metadata: Metadata = {
-  title: 'Checkout',
+  title: 'إتمام الطلب',
 }
 
 export default async function CheckoutPage() {

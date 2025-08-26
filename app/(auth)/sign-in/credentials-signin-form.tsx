@@ -1,5 +1,6 @@
 'use client'
 import { useRouter, useSearchParams } from 'next/navigation'
+import { useSession } from 'next-auth/react'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -21,77 +22,100 @@ import { signInWithCredentials } from '@/lib/actions/user.actions'
 import { toast } from '@/hooks/use-toast'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { UserSignInSchema } from '@/lib/validator'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import PhoneInput from '@/components/shared/phone-input'
 
-const signInDefaultValues =
-  process.env.NODE_ENV === 'development'
-    ? {
-        phone: '+201234567890',
-        password: '123456',
-      }
-    : {
-        phone: '',
-        password: '',
-      }
+const signInDefaultValues = process.env.NODE_ENV === 'development' 
+  ? { phone: '+201234567890', password: '123456' }
+  : { phone: '', password: '' };
 
 export default function CredentialsSignInForm() {
-  const { site } = data.settings[0];
+  // const { site } = data.settings[0];
+  const site = { name: 'الليثي صيدلية' };
   const searchParams = useSearchParams()
   const router = useRouter()
   const callbackUrl = searchParams.get('callbackUrl') || '/'
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const { data: session, status } = useSession()
 
   const form = useForm<IUserSignIn>({
     resolver: zodResolver(UserSignInSchema),
     defaultValues: signInDefaultValues,
   })
 
-  const { control, handleSubmit } = form
+  // Auto-redirect when session becomes available
+  useEffect(() => {
+    if (status === 'authenticated' && session?.user) {
+      console.log('Session detected, redirecting to:', callbackUrl)
+      // Use replace to avoid adding to browser history
+      router.replace(callbackUrl)
+    }
+  }, [status, session, router, callbackUrl])
 
-  const onSubmit = async (data: IUserSignIn) => {
+  const { control, handleSubmit, formState: { errors } } = form
+
+  const onSubmit = async (formData: IUserSignIn) => {
     if (isSubmitting) return // Prevent double submission
     
     setIsSubmitting(true)
     
+    // Add a timeout to prevent hanging
+    const timeoutId = setTimeout(() => {
+      if (isSubmitting) {
+        setIsSubmitting(false)
+        toast({
+          title: 'انتهت مهلة الطلب',
+          description: 'استغرق تسجيل الدخول وقتاً طويلاً. يرجى المحاولة مرة أخرى.',
+          variant: 'destructive',
+        })
+      }
+    }, 30000) // 30 seconds timeout
+    
     try {
-      console.log('Attempting sign in with phone:', data.phone)
+      console.log('Attempting sign in with phone:', formData.phone)
       
       const result = await signInWithCredentials({
-        phone: data.phone,
-        password: data.password,
+        phone: formData.phone,
+        password: formData.password,
       })
       
+      clearTimeout(timeoutId) // Clear timeout on success
       console.log('Sign in result:', result)
+      console.log('Result type:', typeof result)
+      console.log('Result keys:', result ? Object.keys(result) : 'null/undefined')
       
-      if (result?.error) {
-        console.error('Sign in error:', result.error)
-        // Handle specific sign-in errors
-        let errorMessage = 'فشل تسجيل الدخول. يرجى المحاولة مرة أخرى.'
+      if (!result.success) {
+        console.log('⚠️ Sign in reported failure:', result.message)
+        console.log('Result details:', { type: typeof result, keys: result ? Object.keys(result) : 'none' })
         
-        if (result.error.includes('CredentialsSignin')) {
-          errorMessage = 'رقم الهاتف أو كلمة المرور غير صحيحة. يرجى التحقق من بياناتك والمحاولة مرة أخرى.'
-        } else if (result.error.includes('PhoneSignin')) {
-          errorMessage = 'تسجيل الدخول برقم الهاتف غير متاح. يرجى استخدام رقم هاتفك وكلمة المرور.'
-        } else if (result.error.includes('OAuthSignin')) {
-          errorMessage = 'تسجيل الدخول عبر OAuth غير متاح. يرجى استخدام رقم هاتفك وكلمة المرور.'
-        } else if (result.error.includes('OAuthCallback')) {
-          errorMessage = 'فشل في OAuth callback. يرجى المحاولة مرة أخرى.'
-        } else if (result.error.includes('OAuthCreateAccount')) {
-          errorMessage = 'فشل في إنشاء حساب OAuth. يرجى المحاولة مرة أخرى.'
-        } else if (result.error.includes('OAuthAccountNotLinked')) {
-          errorMessage = 'رقم الهاتف هذا مرتبط بحساب آخر بالفعل. يرجى استخدام طريقة تسجيل الدخول الأصلية.'
-        } else if (result.error.includes('PhoneCreateAccount')) {
-          errorMessage = 'فشل في إنشاء الحساب. يرجى المحاولة مرة أخرى.'
-        } else if (result.error.includes('Callback')) {
-          errorMessage = 'فشل في callback تسجيل الدخول. يرجى المحاولة مرة أخرى.'
-        } else if (result.error.includes('Default')) {
-          errorMessage = 'فشل تسجيل الدخول. يرجى التحقق من بياناتك والمحاولة مرة أخرى.'
+        // Clear password field on failed attempt
+        form.setValue('password', '')
+        
+        // Check if we might actually be signed in despite the error
+        // This can happen when NextAuth returns unexpected responses
+        try {
+          const sessionResponse = await fetch('/api/auth/session')
+          const sessionData = await sessionResponse.json()
+          
+          if (sessionData?.user) {
+            console.log('✅ Session found despite error, sign in actually succeeded')
+            toast({
+              title: 'تم تسجيل الدخول بنجاح!',
+              description: 'أهلاً وسهلاً بك! جاري توجيهك...',
+              variant: 'default',
+            })
+            
+            // Redirect to the callback URL
+            router.replace(callbackUrl)
+            return
+          }
+        } catch (sessionCheckError) {
+          console.log('Could not check session, proceeding with error')
         }
         
         toast({
           title: 'فشل تسجيل الدخول',
-          description: errorMessage,
+          description: result.message || 'فشل تسجيل الدخول. يرجى المحاولة مرة أخرى.',
           variant: 'destructive',
         })
         return
@@ -104,9 +128,29 @@ export default function CredentialsSignInForm() {
         variant: 'default',
       })
       
-      router.push(callbackUrl)
+      // Wait a moment for the session to propagate, then check if we can redirect
+      console.log('Sign in successful, waiting for session to propagate...')
+      await new Promise(resolve => setTimeout(resolve, 1000))
+      
+      // Try to get the session to confirm it's ready
+      try {
+        const session = await fetch('/api/auth/session').then(res => res.json())
+        if (session?.user) {
+          console.log('Session confirmed, redirecting to:', callbackUrl)
+          router.replace(callbackUrl)
+        } else {
+          console.log('Session not ready yet, useEffect will handle redirect')
+        }
+      } catch (error) {
+        console.log('Could not verify session, useEffect will handle redirect')
+      }
+      
     } catch (error) {
-      console.error('Sign in error:', error)
+      clearTimeout(timeoutId) // Clear timeout on error
+      console.log('⚠️ Sign in error caught:', error)
+      
+      // Clear password field on error
+      form.setValue('password', '')
       
       // Handle different types of errors
       let errorMessage = 'حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى.'
@@ -118,6 +162,8 @@ export default function CredentialsSignInForm() {
           errorMessage = 'انتهت مهلة الطلب. يرجى المحاولة مرة أخرى.'
         } else if (error.message.includes('validation')) {
           errorMessage = 'يرجى التحقق من إدخالك والمحاولة مرة أخرى.'
+        } else if (error.message.includes('credentials')) {
+          errorMessage = 'بيانات غير صحيحة. يرجى التحقق من رقم الهاتف وكلمة المرور.'
         }
       }
       
@@ -131,15 +177,50 @@ export default function CredentialsSignInForm() {
     }
   }
 
+  // Show loading state while session is being checked
+  if (status === 'loading') {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <p className="text-lg text-gray-600 font-cairo">جاري التحقق من الجلسة...</p>
+          <p className="text-sm text-gray-500 font-cairo mt-2">يرجى الانتظار...</p>
+        </div>
+      </div>
+    )
+  }
+
+  // If already authenticated, show redirecting message
+  if (status === 'authenticated' && session?.user) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto mb-4"></div>
+          <p className="text-lg text-gray-600 font-cairo">تم تسجيل الدخول بنجاح! جاري توجيهك...</p>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <Form {...form}>
       <form onSubmit={handleSubmit(onSubmit)} dir="rtl" className="font-cairo">
         <input type='hidden' name='callbackUrl' value={callbackUrl} />
+        
+        {/* General form errors */}
+        {Object.keys(errors).length > 0 && (
+          <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
+            <p className="text-sm text-red-800 text-center font-cairo">
+              ⚠️ يرجى التحقق من الأخطاء أدناه وإعادة المحاولة
+            </p>
+          </div>
+        )}
+        
         <div className='space-y-10'>
           <FormField
             control={control}
             name='phone'
-            render={({ field }) => (
+            render={({ field, fieldState }) => (
               <FormItem className='w-full'>
                 <FormLabel className="text-right block font-cairo text-gray-700 text-xl mb-4">رقم الهاتف</FormLabel>
                 <FormControl>
@@ -149,10 +230,20 @@ export default function CredentialsSignInForm() {
                     onChange={field.onChange}
                     onBlur={field.onBlur}
                     name={field.name}
-                    className="text-right font-cairo h-14 text-lg px-6"
+                    className={`text-right font-cairo h-14 text-lg px-6 ${
+                      fieldState.error ? 'border-red-500 focus:border-red-500' : ''
+                    }`}
                   />
                 </FormControl>
                 <FormMessage />
+                {fieldState.error && (
+                  <p className="text-sm text-red-600 mt-1 text-right font-cairo">
+                    {fieldState.error.message}
+                  </p>
+                )}
+                <p className="text-sm text-gray-500 mt-1 text-right font-cairo">
+                  مثال: +201234567890
+                </p>
               </FormItem>
             )}
           />
@@ -160,7 +251,7 @@ export default function CredentialsSignInForm() {
           <FormField
             control={control}
             name='password'
-            render={({ field }) => (
+            render={({ field, fieldState }) => (
               <FormItem className='w-full'>
                 <FormLabel className="text-right block font-cairo text-gray-700 text-xl mb-4">كلمة المرور</FormLabel>
                 <FormControl>
@@ -168,18 +259,44 @@ export default function CredentialsSignInForm() {
                     type='password'
                     placeholder='أدخل كلمة المرور'
                     {...field}
-                    className="text-right font-cairo h-14 text-lg px-6"
+                    className={`text-right font-cairo h-14 text-lg px-6 ${
+                      fieldState.error ? 'border-red-500 focus:border-red-500' : ''
+                    }`}
                   />
                 </FormControl>
                 <FormMessage />
+                {fieldState.error && (
+                  <p className="text-sm text-red-600 mt-1 text-right font-cairo">
+                    {fieldState.error.message}
+                  </p>
+                )}
               </FormItem>
             )}
           />
 
           <div className="pt-6">
-            <Button type='submit' disabled={isSubmitting} className="w-full font-cairo h-14 text-lg">
-              {isSubmitting ? 'جاري تسجيل الدخول...' : 'تسجيل الدخول'}
+            <Button 
+              type='submit' 
+              disabled={isSubmitting} 
+              className="w-full font-cairo h-14 text-lg relative"
+            >
+              {isSubmitting ? (
+                <>
+                  <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
+                  جاري تسجيل الدخول...
+                </>
+              ) : (
+                'تسجيل الدخول'
+              )}
             </Button>
+            
+            {process.env.NODE_ENV === 'development' && (
+              <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                <p className="text-sm text-blue-800 text-center font-cairo">
+                  💡 <strong>بيانات تجريبية:</strong> يمكنك استخدام رقم الهاتف +201234567890 وكلمة المرور 123456
+                </p>
+              </div>
+            )}
           </div>
           
           <div className='text-lg text-right text-gray-600 font-cairo leading-relaxed'>

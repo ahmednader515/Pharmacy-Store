@@ -48,7 +48,7 @@
 - Regular users: Jane, Jack, Sarah, Michael, Emily, Alice, Tom, Linda, George, Jessica, Chris, Samantha, David, Anna
 
 ### Products (20 products)
-- Categories: Pain Relief, Vitamins & Supplements, Allergy & Sinus, Digestive Health, Cold & Flu
+- Categories: تسكين الآلام, فيتامينات ومكملات غذائية, الحساسية والجيوب الأنفية, صحة الجهاز الهضمي, نزلات البرد والإنفلونزا
 - Tags: best-seller, featured, pain-relief, vitamins, allergy, immune-support, supplements, digestive, stomach-relief, bone-health, cold-flu, cough-relief, omega-3, heart-health
 
 ### Orders (3 orders)

@@ -1,4 +1,4 @@
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Cairo } from "next/font/google";
 import "./globals.css";
 import ClientProviders from "@/components/shared/client-providers";
 import { notFound } from "next/navigation";
@@ -6,14 +6,10 @@ import { cookies } from "next/headers";
 import { auth } from "@/auth";
 import data from "@/lib/data";
 
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-jetbrains-mono",
-  subsets: ["latin"],
+const cairo = Cairo({
+  variable: "--font-cairo",
+  subsets: ["arabic", "latin"],
+  weight: ["200", "300", "400", "500", "600", "700", "800", "900"],
 });
 
 export async function generateMetadata() {
@@ -37,7 +33,7 @@ export default async function AppLayout({
 }) {
   const setting = data.settings[0];
   const currencyCookie = (await cookies()).get("currency");
-  const currency = currencyCookie ? currencyCookie.value : "USD";
+  const currency = currencyCookie ? currencyCookie.value : "EGP";
   
   let session;
   try {
@@ -48,9 +44,9 @@ export default async function AppLayout({
   }
 
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="ar" dir="rtl" suppressHydrationWarning>
       <body
-        className={`min-h-screen ${inter.variable} ${jetbrainsMono.variable} antialiased`}
+        className={`min-h-screen ${cairo.variable} font-cairo antialiased`}
       >
         <ClientProviders session={session}>
           {children}

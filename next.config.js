@@ -28,8 +28,10 @@ const nextConfig = {
   // Performance optimizations
   experimental: {
     optimizePackageImports: ['@prisma/client'],
-    // Enable server actions
-    serverActions: true,
+    // Enable server actions (correct format)
+    serverActions: {
+      allowedOrigins: ['localhost:3000', 'localhost:3001'],
+    },
   },
   
   // Reduce bundle size and improve loading
@@ -42,9 +44,6 @@ const nextConfig = {
   
   // Optimize for faster navigation
   poweredByHeader: false,
-  
-  // Production optimizations
-  swcMinify: true,
   
   // Handle database connection issues gracefully
   async headers() {

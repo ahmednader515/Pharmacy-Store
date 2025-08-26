@@ -28,17 +28,17 @@ export default function CartSidebar() {
   } = data.settings[0];
 
   return (
-    <div className='w-32 overflow-y-auto'>
-      <div className='w-32 fixed h-full border-l'>
+    <div className='w-32 overflow-y-auto' dir='rtl'>
+      <div className='w-32 fixed h-full border-r'>
         <div className='p-2 h-full flex flex-col gap-2 justify-center items-center'>
           <div className='text-center space-y-2'>
-            <div>Subtotal</div>
+            <div>المجموع الفرعي</div>
             <div className='font-bold '>
               <ProductPrice price={itemsPrice} plain />
             </div>
             {itemsPrice > freeShippingMinPrice && (
               <div className=' text-center text-xs'>
-                Your order qualifies for FREE Shipping
+                طلبك مؤهل للشحن المجاني
               </div>
             )}
 
@@ -49,7 +49,7 @@ export default function CartSidebar() {
               )}
               href='/cart'
             >
-              Go to Cart
+              الذهاب إلى السلة
             </Link>
             <Separator className='mt-3' />
           </div>

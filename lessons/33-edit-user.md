@@ -36,7 +36,7 @@ export async function updateUser(user: z.infer<typeof UserUpdateSchema>) {
     revalidatePath('/admin/users')
     return {
       success: true,
-      message: 'User updated successfully',
+      message: 'تم تغير الأسم',
       data: JSON.parse(JSON.stringify(updatedUser)),
     }
   } catch (error) {

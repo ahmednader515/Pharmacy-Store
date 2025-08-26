@@ -1,4 +1,8 @@
 import { PrismaClient } from '@prisma/client'
+import { loadEnvFromFile } from '../env-loader'
+
+// Load environment variables from .env file first
+loadEnvFromFile()
 
 // Extend globalThis for better TypeScript support
 declare const globalThis: {

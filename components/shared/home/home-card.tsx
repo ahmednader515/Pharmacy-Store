@@ -16,11 +16,11 @@ type CardItem = {
 
 export function HomeCard({ cards }: { cards: CardItem[] }) {
   return (
-    <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 md:gap-4 font-cairo' dir="rtl">
+    <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 font-cairo' dir="rtl">
       {cards.map((card) => (
-        <Card key={card.title} className='rounded-none flex flex-col'>
-          <CardContent className='p-4 flex-1'>
-            <h3 className='text-xl font-bold mb-4 text-right'>{card.title}</h3>
+        <Card key={card.title} className='rounded-xl shadow-sm hover:shadow-md transition-shadow duration-300 flex flex-col bg-white'>
+          <CardContent className='p-6 flex-1'>
+            <h3 className='text-xl font-bold mb-6 text-right text-gray-800'>{card.title}</h3>
             <div className='grid grid-cols-2 gap-4'>
               {card.items
                 .filter(item => item.href && item.name) // Filter out items with undefined href or name
@@ -28,16 +28,18 @@ export function HomeCard({ cards }: { cards: CardItem[] }) {
                 <Link
                   key={item.name}
                   href={item.href}
-                  className='flex flex-col'
+                  className='flex flex-col group'
                 >
-                  <Image
-                    src={item.image}
-                    alt={item.name}
-                    className='aspect-square object-scale-down max-w-full h-auto mx-auto'
-                    height={120}
-                    width={120}
-                  />
-                  <p className='text-center text-sm whitespace-nowrap overflow-hidden text-ellipsis text-gray-700'>
+                  <div className='relative overflow-hidden rounded-lg bg-gray-50 mb-3'>
+                    <Image
+                      src={item.image}
+                      alt={item.name}
+                      className='aspect-square object-scale-down max-w-full h-auto mx-auto transition-transform duration-300 group-hover:scale-105'
+                      height={120}
+                      width={120}
+                    />
+                  </div>
+                  <p className='text-center text-sm whitespace-nowrap overflow-hidden text-ellipsis text-gray-700 group-hover:text-blue-600 transition-colors duration-200'>
                     {item.name}
                   </p>
                 </Link>
@@ -45,8 +47,11 @@ export function HomeCard({ cards }: { cards: CardItem[] }) {
             </div>
           </CardContent>
           {card.link && (
-            <CardFooter>
-              <Link href={card.link.href} className='mt-4 block text-center text-blue-600 hover:text-blue-800 font-medium'>
+            <CardFooter className='px-6 pb-6'>
+              <Link 
+                href={card.link.href} 
+                className='block text-center text-blue-600 hover:text-blue-800 font-medium transition-colors duration-200 hover:underline'
+              >
                 {card.link.text}
               </Link>
             </CardFooter>

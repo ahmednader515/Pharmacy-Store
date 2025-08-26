@@ -89,7 +89,9 @@ export type IOrderList = IOrderInput & {
 }
 export type OrderItem = z.infer<typeof OrderItemSchema>
 export type Cart = z.infer<typeof CartSchema>
-export type ShippingAddress = z.infer<typeof ShippingAddressSchema>
+export type ShippingAddress = z.infer<typeof ShippingAddressSchema> & {
+  isDefault?: boolean
+}
 
 // user
 export type IUserInput = z.infer<typeof UserInputSchema>

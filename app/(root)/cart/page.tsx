@@ -21,8 +21,8 @@ export default function CartPage() {
   const handleRemoveItem = (item: any) => {
     removeItem(item)
     toast({
-      title: 'Item removed',
-      description: 'Item has been removed from your cart',
+      title: 'تم حذف المنتج',
+      description: 'تم حذف المنتج من عربة التسوق',
       variant: 'default',
     })
   }
@@ -30,8 +30,8 @@ export default function CartPage() {
   const handleClearCart = () => {
     clearCart()
     toast({
-      title: 'Cart cleared',
-      description: 'All items have been removed from your cart',
+      title: 'تم إفراغ العربة',
+      description: 'تم حذف جميع المنتجات من عربة التسوق',
       variant: 'default',
     })
   }
@@ -40,15 +40,15 @@ export default function CartPage() {
 
   if (items.length === 0) {
     return (
-      <div className='container mx-auto px-4 py-8'>
+      <div className='container mx-auto px-4 py-8' dir='rtl'>
         <div className='text-center py-12'>
           <ShoppingCart className='h-16 w-16 text-muted-foreground mx-auto mb-4' />
-          <h1 className='text-2xl font-bold mb-2'>Your cart is empty</h1>
+          <h1 className='text-2xl font-bold mb-2'>عربة التسوق فارغة</h1>
           <p className='text-muted-foreground mb-6'>
-            Looks like you haven't added any items to your cart yet.
+            يبدو أنك لم تضيف أي منتجات إلى عربة التسوق بعد.
           </p>
           <Button asChild size='lg'>
-            <Link href='/search'>Start Shopping</Link>
+            <Link href='/'>ابدأ التسوق</Link>
           </Button>
         </div>
       </div>
@@ -56,15 +56,15 @@ export default function CartPage() {
   }
 
   return (
-    <div className='container mx-auto px-4 py-8'>
+    <div className='container mx-auto px-4 py-8' dir='rtl'>
       <div className='flex items-center gap-4 mb-8'>
         <Button variant='ghost' size='sm' asChild>
           <Link href='/'>
-            <ArrowLeft className='h-4 w-4 mr-2' />
-            Continue Shopping
+            <ArrowLeft className='h-4 w-4 ml-2' />
+            متابعة التسوق
           </Link>
         </Button>
-        <h1 className='text-3xl font-bold'>Shopping Cart</h1>
+        <h1 className='text-3xl font-bold'>عربة التسوق</h1>
       </div>
 
       <div className='grid grid-cols-1 lg:grid-cols-3 gap-8'>
@@ -72,7 +72,7 @@ export default function CartPage() {
         <div className='lg:col-span-2 space-y-4'>
           <div className='flex items-center justify-between'>
             <h2 className='text-xl font-semibold'>
-              Cart Items ({totalItems})
+              المنتجات ({totalItems})
             </h2>
             <Button
               variant='outline'
@@ -81,7 +81,7 @@ export default function CartPage() {
               className='text-destructive hover:text-destructive'
             >
               <Trash2 className='h-4 w-4 mr-2' />
-              Clear Cart
+              إفراغ العربة
             </Button>
           </div>
 
@@ -105,7 +105,7 @@ export default function CartPage() {
                          </Link>
                        </h3>
                        <p className='text-sm text-muted-foreground mb-2'>
-                         ${formatPrice(item.price)} each
+                         ${formatPrice(item.price)} لكل قطعة
                        </p>
                        <div className='flex items-center gap-2'>
                          <Button
@@ -130,7 +130,7 @@ export default function CartPage() {
                            variant='ghost'
                            size='sm'
                            onClick={() => handleRemoveItem(item)}
-                           className='text-destructive hover:text-destructive ml-auto'
+                           className='text-destructive hover:text-destructive mr-auto'
                          >
                            <Trash2 className='h-4 w-4' />
                          </Button>
@@ -152,31 +152,31 @@ export default function CartPage() {
         <div className='lg:col-span-1'>
           <Card>
             <CardHeader>
-              <CardTitle>Order Summary</CardTitle>
+              <CardTitle>ملخص الطلب</CardTitle>
             </CardHeader>
             <CardContent className='space-y-4'>
                              <div className='space-y-2'>
                  <div className='flex justify-between'>
-                   <span>Subtotal ({totalItems} items)</span>
+                   <span>المجموع الفرعي ({totalItems} منتج)</span>
                    <span>${itemsPrice.toFixed(2)}</span>
                  </div>
                  <div className='flex justify-between'>
-                   <span>Shipping</span>
-                   <span className='text-blue-600'>Free</span>
+                   <span>التوصيل</span>
+                   <span className='text-blue-600'>مجاني</span>
                  </div>
                  <Separator />
                  <div className='flex justify-between font-semibold text-lg'>
-                   <span>Total</span>
+                   <span>المجموع الكلي</span>
                    <span>${itemsPrice.toFixed(2)}</span>
                  </div>
                </div>
 
               <Button asChild className='w-full' size='lg'>
-                <Link href='/checkout'>Proceed to Checkout</Link>
+                <Link href='/checkout'>المتابعة للدفع</Link>
               </Button>
 
               <p className='text-xs text-muted-foreground text-center'>
-                By proceeding to checkout, you agree to our terms and conditions.
+                بمتابعة الدفع، أنت توافق على الشروط والأحكام.
               </p>
             </CardContent>
           </Card>

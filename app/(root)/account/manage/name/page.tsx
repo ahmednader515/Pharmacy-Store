@@ -7,7 +7,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import data from '@/lib/data'
 
 export const metadata: Metadata = {
-  title: 'Manage Name',
+  title: 'إدارة الاسم',
 }
 
 export default async function ManageNamePage() {
@@ -19,19 +19,19 @@ export default async function ManageNamePage() {
   return (
     <div className='mb-24'>
       <div className='flex gap-2 '>
-        <Link href='/account'>Your Account</Link>
+        <Link href='/account'>حسابك</Link>
         <span>›</span>
-        <Link href='/account/manage'>Login & Security</Link>
+        <Link href='/account/manage'>تسجيل الدخول والأمان</Link>
         <span>›</span>
-        <span>Change Your Name</span>
+        <span>تغيير اسمك</span>
       </div>
-      <h1 className='h1-bold py-4'>Change Your Name</h1>
+      <h1 className='h1-bold py-4'>تغيير اسمك</h1>
       <Card className='max-w-2xl'>
         <CardContent className='p-4 flex justify-between flex-wrap'>
           <p className='text-sm py-2'>
-            If you want to change the name associated with your {site.name}
-            &apos;s account, you may do so below. Be sure to click the Save
-            Changes button when you are done.
+            إذا كنت تريد تغيير الاسم المرتبط بحسابك في {site.name}،
+            يمكنك القيام بذلك أدناه. تأكد من النقر على زر حفظ
+            التغييرات عندما تنتهي.
           </p>
           <ProfileForm />
         </CardContent>

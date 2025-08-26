@@ -14,35 +14,47 @@ interface ProductPriceProps {
 export default function ProductPrice({
   price,
   originalPrice,
-  currency = 'USD',
+  currency = 'EGP',
   className,
   plain = false,
 }: ProductPriceProps) {
   const formatPrice = (price: number) => {
-    return new Intl.NumberFormat('en-US', {
+    // Ensure price is a valid number
+    const numericPrice = Number(price)
+    if (isNaN(numericPrice)) {
+      return '0.00 ج.م'
+    }
+    
+    // Custom formatting for Egyptian Pound to show ج.م
+    if (currency === 'EGP') {
+      return `${numericPrice.toFixed(2)} ج.م`
+    }
+    
+    // Fallback to standard currency formatting for other currencies
+    return new Intl.NumberFormat('en-EG', {
       style: 'currency',
       currency: currency,
-    }).format(price)
+    }).format(numericPrice)
   }
 
-  const hasDiscount = originalPrice && originalPrice > price
+  const hasDiscount = originalPrice && Number(originalPrice) > Number(price)
 
   if (plain) {
     return <span>{formatPrice(price)}</span>
   }
 
   return (
-    <div className={cn('flex items-center gap-2', className)}>
-      <span className='text-2xl font-bold text-primary'>
+    <div className={cn('flex flex-col gap-1 items-start text-left', className)} dir="rtl">
+      <span className='text-2xl font-bold text-primary text-left'>
         {formatPrice(price)}
       </span>
       {hasDiscount && (
         <>
-          <span className='text-lg text-muted-foreground line-through'>
+          <span className='text-sm text-muted-foreground line-through text-left'>
             {formatPrice(originalPrice)}
           </span>
-          <Badge variant='destructive' className='text-xs'>
-            {Math.round(((originalPrice - price) / originalPrice) * 100)}% OFF
+          <Badge variant='destructive' className='text-xs w-fit text-left'>
+            {Math.round(((Number(originalPrice) - Number(price)) / Number(originalPrice)) * 100)}% خصم
           </Badge>
         </>
       )}

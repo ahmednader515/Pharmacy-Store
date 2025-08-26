@@ -1,5 +1,6 @@
 'use client'
 import React from 'react'
+import { SessionProvider } from 'next-auth/react'
 import useCartSidebar from '@/hooks/use-cart-sidebar'
 import CartSidebar from './cart-sidebar'
 import { ThemeProvider } from './theme-provider'
@@ -18,18 +19,20 @@ export default function ClientProviders({
   const setting = data.settings[0];
 
   return (
-    <ThemeProvider>
-      <AppInitializer>
-        {visible ? (
-          <div className='flex min-h-screen'>
-            <div className='flex-1 overflow-hidden'>{children}</div>
-            <CartSidebar />
-          </div>
-        ) : (
-          <div>{children}</div>
-        )}
-        <Toaster />
-      </AppInitializer>
-    </ThemeProvider>
+    <SessionProvider session={session}>
+      <ThemeProvider>
+        <AppInitializer>
+          {visible ? (
+            <div className='flex min-h-screen'>
+              <div className='flex-1 overflow-hidden'>{children}</div>
+              <CartSidebar />
+            </div>
+          ) : (
+            <div>{children}</div>
+          )}
+          <Toaster />
+        </AppInitializer>
+      </ThemeProvider>
+    </SessionProvider>
   )
 }

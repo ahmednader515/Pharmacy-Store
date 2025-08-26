@@ -4,6 +4,7 @@ import {
   getAllCategories,
 } from '@/lib/actions/product.actions'
 import data from '@/lib/data'
+import Link from 'next/link'
 
 export default async function DebugPage() {
   console.log('🔍 Debug page loaded')
@@ -29,9 +30,24 @@ export default async function DebugPage() {
       <div className="space-y-8">
         {/* Environment Info */}
         <div className="bg-gray-100 p-4 rounded">
-          <h2 className="text-xl font-semibold mb-2">Environment</h2>
+          <h2 className="text-xl font-semibold mb-2">Environment Variables</h2>
           <p><strong>NODE_ENV:</strong> {process.env.NODE_ENV}</p>
           <p><strong>DATABASE_URL exists:</strong> {process.env.DATABASE_URL ? 'Yes' : 'No'}</p>
+          <p><strong>NEXTAUTH_SECRET exists:</strong> {process.env.NEXTAUTH_SECRET ? 'Yes' : 'No'}</p>
+          <p><strong>NEXTAUTH_URL:</strong> {process.env.NEXTAUTH_URL || 'Not set'}</p>
+          
+          {/* Show DATABASE_URL format if it exists */}
+          {process.env.DATABASE_URL && (
+            <div className="mt-2 p-2 bg-yellow-100 rounded">
+              <p><strong>DATABASE_URL format:</strong></p>
+              <p className="text-sm font-mono break-all">
+                {process.env.DATABASE_URL.startsWith('postgresql://') ? '✅ PostgreSQL format' : '❌ Not PostgreSQL format'}
+              </p>
+              <p className="text-xs text-gray-600 mt-1">
+                {process.env.DATABASE_URL.substring(0, 50)}...
+              </p>
+            </div>
+          )}
         </div>
         
         {/* Available Tags */}
@@ -81,8 +97,7 @@ export default async function DebugPage() {
             {featured.map((product: any, index: number) => (
               <div key={index} className="bg-purple-200 p-2 rounded">
                 <p><strong>Name:</strong> {product.name}</p>
-                <p><strong>Href:</strong> {product.href}</p>
-                <p><strong>Image:</strong> {product.image}</p>
+                <p><strong>Tags:</strong> {product.tags?.join(', ')}</p>
               </div>
             ))}
           </div>
@@ -90,7 +105,7 @@ export default async function DebugPage() {
         
         {/* Pain Relief Products */}
         <div className="bg-red-100 p-4 rounded">
-          <h2 className="text-xl font-semibold mb-2">Pain Relief Products (pain-relief tag)</h2>
+          <h2 className="text-xl font-semibold mb-2">تسكين الآلام Products (pain-relief tag)</h2>
           <p><strong>Count:</strong> {painRelief.length}</p>
           <div className="space-y-2 mt-2">
             {painRelief.map((product: any, index: number) => (

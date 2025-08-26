@@ -24,9 +24,16 @@ export default function ProductSortSelector({
     rating?: string
     sort?: string
     page?: string
+    tag?: string | string[]
   }
 }) {
   const router = useRouter()
+  
+  // Arabic translations
+  const translations = {
+    sortBy: 'ترتيب حسب'
+  }
+  
   return (
     <Select
       onValueChange={(v) => {
@@ -34,13 +41,13 @@ export default function ProductSortSelector({
       }}
       value={sort}
     >
-      <SelectTrigger>
+      <SelectTrigger className="text-right" dir="rtl">
         <SelectValue>
-          Sort By: {sortOrders.find((s) => s.value === sort)!.name}
+          {translations.sortBy}: {sortOrders.find((s) => s.value === sort)!.name}
         </SelectValue>
       </SelectTrigger>
 
-      <SelectContent>
+      <SelectContent className="text-right" dir="rtl">
         {sortOrders.map((s) => (
           <SelectItem key={s.value} value={s.value}>
             {s.name}

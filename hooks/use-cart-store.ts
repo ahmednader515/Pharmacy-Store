@@ -17,6 +17,8 @@ const initialState: Cart = {
 
 interface CartState {
   cart: Cart
+  cleanupInvalidItems: () => void
+  regenerateClientIds: () => void
   addItem: (item: OrderItem, quantity: number) => Promise<string>
   updateItem: (item: OrderItem, quantity: number) => Promise<void>
   removeItem: (item: OrderItem) => void
@@ -30,8 +32,48 @@ const useCartStore = create(
   persist<CartState>(
     (set, get) => ({
       cart: initialState,
+      
+      // Clean up invalid cart items (items without clientId)
+      cleanupInvalidItems: () => {
+        const { items, shippingAddress } = get().cart
+        const validItems = items.filter(item => item.clientId && item.clientId.trim() !== '')
+        
+        if (validItems.length !== items.length) {
+          set({
+            cart: {
+              ...get().cart,
+              items: validItems,
+            }
+          })
+        }
+      },
+
+      // Regenerate clientIds for items that are missing them
+      regenerateClientIds: () => {
+        const { items, shippingAddress } = get().cart
+        const updatedItems = items.map(item => ({
+          ...item,
+          clientId: item.clientId && item.clientId.trim() !== '' 
+            ? item.clientId 
+            : `${item.product}-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`
+        }))
+        
+        if (JSON.stringify(updatedItems) !== JSON.stringify(items)) {
+          set({
+            cart: {
+              ...get().cart,
+              items: updatedItems,
+            }
+          })
+        }
+      },
 
       addItem: async (item: OrderItem, quantity: number) => {
+        // Ensure clientId is provided
+        if (!item.clientId || item.clientId.trim() === '') {
+          throw new Error('clientId is required for cart items')
+        }
+        
         const { items, shippingAddress } = get().cart
         const existItem = items.find(
           (x) =>

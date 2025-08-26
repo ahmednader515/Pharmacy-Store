@@ -131,13 +131,13 @@ model OrderItem {
 model OrderShippingAddress {
   id         String   @id @default(cuid())
   orderId    String   @unique
-  fullName   String
-  street     String
-  city       String
-  postalCode String
-  country    String
-  province   String
-  phone      String
+  street     String   // العنوان (الشارع, الشقة, الجناح, الوحدة, الخ)
+  province   String   // المحافظة
+  area       String   // المنطقة
+  apartment  String?  // شقة
+  building   String?  // المبني
+  floor      String?  // طابق
+  landmark   String?  // علامة
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
   order      Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)

@@ -206,7 +206,7 @@ const ProductList = () => {
                 disabled={Number(page) <= 1}
                 className='w-24'
               >
-                <ChevronLeft /> السابق
+                <ChevronRight /> السابق
               </Button>
               صفحة {page} من {data?.totalPages}
               <Button
@@ -215,7 +215,7 @@ const ProductList = () => {
                 disabled={Number(page) >= (data?.totalPages ?? 0)}
                 className='w-24'
               >
-                التالي <ChevronRight />
+                التالي <ChevronLeft />
               </Button>
             </div>
           )}

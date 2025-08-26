@@ -4,7 +4,7 @@ import { formatNumberWithDecimal } from './utils'
 // Common
 const MongoId = z
   .string()
-  .regex(/^[0-9a-fA-F]{24}$/, { message: 'Invalid MongoDB ID' })
+  .min(1, 'ID is required')
 
 const Price = (field: string) =>
   z.coerce
@@ -87,13 +87,13 @@ export const OrderItemSchema = z.object({
   color: z.string().optional(),
 })
 export const ShippingAddressSchema = z.object({
-  fullName: z.string().min(1, 'Full name is required'),
-  street: z.string().min(1, 'Address is required'),
-  city: z.string().min(1, 'City is required'),
-  postalCode: z.string().min(1, 'Postal code is required'),
-  province: z.string().min(1, 'Province is required'),
-  phone: z.string().min(1, 'Phone number is required'),
-  country: z.string().min(1, 'Country is required'),
+  street: z.string().min(1, 'العنوان (الشارع، الشقة، الجناح، الوحدة، إلخ) مطلوب'),
+  province: z.string().min(1, 'المحافظة مطلوبة'),
+  area: z.string().min(1, 'المنطقة مطلوبة'),
+  apartment: z.string().optional(),
+  building: z.string().optional(),
+  floor: z.string().optional(),
+  landmark: z.string().optional(),
 })
 
 // Order
@@ -292,4 +292,28 @@ export const SettingInputSchema = z.object({
     .array(DeliveryDateSchema)
     .min(1, 'At least one delivery date is required'),
   defaultDeliveryDate: z.string().min(1, 'Delivery date is required'),
+  // New fields for delivery times, prices, and taxes
+  deliverySettings: z.object({
+    deliveryTimeHours: z.coerce.number().min(1, 'Delivery time must be at least 1 hour').default(4),
+    deliveryPrice: z.coerce.number().min(0, 'Delivery price must be at least 0').default(4.99),
+    freeShippingThreshold: z.coerce.number().min(0, 'Free shipping threshold must be at least 0').default(50),
+  }),
+  taxSettings: z.object({
+    taxRate: z.coerce.number().min(0, 'Tax rate must be at least 0').max(100, 'Tax rate cannot exceed 100').default(7.5),
+    taxIncluded: z.boolean().default(false),
+    taxExemptCategories: z.array(z.string()).default([]),
+    taxExemptThreshold: z.coerce.number().min(0, 'Tax exempt threshold must be at least 0').default(0),
+  }),
+  productPricing: z.object({
+    defaultMarkup: z.coerce.number().min(0, 'Default markup must be at least 0').default(30),
+    bulkDiscountThreshold: z.coerce.number().min(1, 'Bulk discount threshold must be at least 1').default(5),
+    bulkDiscountRate: z.coerce.number().min(0, 'Bulk discount rate must be at least 0').max(100, 'Bulk discount rate cannot exceed 100').default(10),
+    seasonalDiscounts: z.array(z.object({
+      name: z.string().min(1, 'Seasonal discount name is required'),
+      startDate: z.string().min(1, 'Start date is required'),
+      endDate: z.string().min(1, 'End date is required'),
+      discountRate: z.coerce.number().min(0, 'Discount rate must be at least 0').max(100, 'Discount rate cannot exceed 100'),
+      applicableCategories: z.array(z.string()).default([]),
+    })).default([]),
+  }),
 })

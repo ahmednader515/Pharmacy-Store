@@ -91,7 +91,7 @@ After entering your information, you’ll be redirected to the checkout page.
 The checkout process has three steps:
 
 1. Add your **address** and select "Ship to this address."
-2. Choose a **payment method**, such as PayPal, Stripe, or Cash on Delivery. Let’s go with PayPal.
+2. Choose a **payment method**, such as PayPal, Stripe, or دفع عند الاستلام. Let’s go with PayPal.
 3. Review your order, adjust quantities if needed, and select a shipping speed. Finally, place the order.
 
 ---

@@ -151,7 +151,7 @@ export const createOrder = async (clientSideCart: Cart) => {
     )
     return {
       success: true,
-      message: 'Order placed successfully',
+      message: 'تم تأكيد الطلب بنجاح',
       data: { orderId: createdOrder._id.toString() },
     }
   } catch (error) {

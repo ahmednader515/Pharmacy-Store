@@ -30,6 +30,7 @@ export default function OrderDetailsForm({
   const {
     shippingAddress,
     items,
+    orderItems,
     itemsPrice,
     taxPrice,
     shippingPrice,
@@ -46,7 +47,7 @@ export default function OrderDetailsForm({
   if (!order) {
     return (
       <div className="flex items-center justify-center h-[400px] text-muted-foreground">
-        Order not found
+        الطلب غير موجود
       </div>
     )
   }
@@ -54,45 +55,59 @@ export default function OrderDetailsForm({
   if (!shippingAddress) {
     return (
       <div className="flex items-center justify-center h-[400px] text-muted-foreground">
-        Shipping address not available
+        عنوان التوصيل غير متوفر
       </div>
     )
   }
 
-  if (!items || items.length === 0) {
+  // Use items or orderItems, whichever is available
+  const orderItemsList = items || orderItems || []
+  
+  // Debug logging
+  console.log('Order data received:', order)
+  console.log('Items:', items)
+  console.log('OrderItems:', orderItems)
+  console.log('OrderItemsList:', orderItemsList)
+  console.log('ShippingAddress:', shippingAddress)
+  
+  if (orderItemsList.length === 0) {
     return (
       <div className="flex items-center justify-center h-[400px] text-muted-foreground">
-        No order items found
+        لا توجد منتجات في الطلب
+        <br />
+        <small className="text-xs mt-2">
+          Items: {items?.length || 0}, OrderItems: {orderItems?.length || 0}
+        </small>
       </div>
     )
   }
 
   return (
-    <div className='grid md:grid-cols-3 md:gap-5'>
+    <div className='grid md:grid-cols-3 md:gap-5' dir='rtl'>
       <div className='overflow-x-auto md:col-span-2 space-y-4'>
         <Card>
           <CardContent className='p-4 gap-4'>
-            <h2 className='text-xl pb-4'>Shipping Address</h2>
+            <h2 className='text-xl pb-4'>عنوان التوصيل</h2>
             <p>
-              {shippingAddress.fullName} {shippingAddress.phone}
-            </p>
-            <p>
-              {shippingAddress.street}, {shippingAddress.city},{' '}
-              {shippingAddress.province}, {shippingAddress.postalCode},{' '}
-              {shippingAddress.country}{' '}
+              {shippingAddress.street} <br />
+              {shippingAddress.building && `${shippingAddress.building}, `}
+              {shippingAddress.apartment && `${shippingAddress.apartment}, `}
+              {shippingAddress.floor && `${shippingAddress.floor}, `}
+              {`${shippingAddress.area || 'غير متوفر'}, ${shippingAddress.province || 'غير متوفر'}`}
+              {shippingAddress.landmark && <><br />{shippingAddress.landmark}</>}
             </p>
 
             {isDelivered ? (
               <Badge>
-                Delivered at {deliveredAt ? formatDateTime(deliveredAt).dateTime : 'Unknown'}
+                تم التوصيل في {deliveredAt ? formatDateTime(deliveredAt).dateTime : 'غير محدد'}
               </Badge>
             ) : (
               <div>
                 {' '}
-                <Badge variant='destructive'>Not delivered</Badge>
-                <div>
-                  Expected delivery at{' '}
-                  {expectedDeliveryDate ? formatDateTime(expectedDeliveryDate).dateTime : 'Unknown'}
+                <Badge variant='destructive'>لم يتم التوصيل بعد</Badge>
+                <div className='mt-2'>
+                  <strong>موعد التوصيل المتوقع:</strong> <br />
+                  {expectedDeliveryDate ? formatDateTime(expectedDeliveryDate).dateTime : 'غير محدد'}
                 </div>
               </div>
             )}
@@ -100,29 +115,29 @@ export default function OrderDetailsForm({
         </Card>
         <Card>
           <CardContent className='p-4 gap-4'>
-            <h2 className='text-xl pb-4'>Payment Method</h2>
-            <p>{paymentMethod || 'Not specified'}</p>
+            <h2 className='text-xl pb-4'>طريقة الدفع</h2>
+            <p>{paymentMethod || 'غير محدد'}</p>
             {isPaid ? (
-              <Badge>Paid at {paidAt ? formatDateTime(paidAt).dateTime : 'Unknown'}</Badge>
+              <Badge>تم الدفع في {paidAt ? formatDateTime(paidAt).dateTime : 'غير محدد'}</Badge>
             ) : (
-              <Badge variant='destructive'>Not paid</Badge>
+              <Badge variant='destructive'>لم يتم الدفع بعد</Badge>
             )}
           </CardContent>
         </Card>
         <Card>
-          <CardContent className='p-4   gap-4'>
-            <h2 className='text-xl pb-4'>Order Items</h2>
+          <CardContent className='p-4 gap-4'>
+            <h2 className='text-xl pb-4'>تفاصيل الطلب</h2>
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Item</TableHead>
-                  <TableHead>Quantity</TableHead>
-                  <TableHead>Price</TableHead>
+                  <TableHead className='text-right'>المنتج</TableHead>
+                  <TableHead className='text-right'>الكمية</TableHead>
+                  <TableHead className='text-right'>السعر</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {items.map((item, index) => (
-                  <TableRow key={item.slug || `item-${index}`}>
+                {orderItemsList.map((item, index) => (
+                  <TableRow key={item.slug || item.productId || `item-${index}`}>
                     <TableCell>
                       <Link
                         href={`/product/${item.slug || '#'}`}
@@ -134,13 +149,15 @@ export default function OrderDetailsForm({
                           width={50}
                           height={50}
                         ></Image>
-                        <span className='px-2'>{item.name || 'Unknown Product'}</span>
+                        <span className='px-2'>{item.name || 'منتج غير معروف'}</span>
                       </Link>
                     </TableCell>
                     <TableCell>
                       <span className='px-2'>{item.quantity || 0}</span>
                     </TableCell>
-                    <TableCell className='text-right'>${item.price || 0}</TableCell>
+                    <TableCell className='text-right'>
+                      <ProductPrice price={item.price || 0} plain />
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -150,55 +167,46 @@ export default function OrderDetailsForm({
       </div>
       <div>
         <Card>
-          <CardContent className='p-4  space-y-4 gap-4'>
-            <h2 className='text-xl pb-4'>Order Summary</h2>
+          <CardContent className='p-4 space-y-4 gap-4'>
+            <h2 className='text-xl pb-4'>ملخص الطلب</h2>
             <div className='flex justify-between'>
-              <div>Items</div>
+              <div>المنتجات</div>
               <div>
                 {' '}
                 <ProductPrice price={itemsPrice || 0} plain />
               </div>
             </div>
             <div className='flex justify-between'>
-              <div>Tax</div>
+              <div>الضريبة</div>
               <div>
                 {' '}
                 <ProductPrice price={taxPrice || 0} plain />
               </div>
             </div>
             <div className='flex justify-between'>
-              <div>Shipping</div>
+              <div>التوصيل</div>
               <div>
                 {' '}
                 <ProductPrice price={shippingPrice || 0} plain />
               </div>
             </div>
-            <div className='flex justify-between'>
-              <div>Total</div>
+            <div className='flex justify-between font-bold text-lg'>
+              <div>المجموع الكلي</div>
               <div>
                 {' '}
                 <ProductPrice price={totalPrice || 0} plain />
               </div>
             </div>
 
-            {!isPaid && paymentMethod && ['Stripe', 'PayPal'].includes(paymentMethod) && (
-              <Link
-                className={cn(buttonVariants(), 'w-full')}
-                href={`/checkout/${order.id}`}
-              >
-                Pay Order
-              </Link>
-            )}
-
-            {isAdmin && !isPaid && paymentMethod === 'Cash On Delivery' && (
+            {isAdmin && !isPaid && paymentMethod === 'دفع عند الاستلام' && (
               <ActionButton
-                caption='Mark as paid'
+                caption='تحديد كمدفوع'
                 action={() => updateOrderToPaid(order.id)}
               />
             )}
             {isAdmin && isPaid && !isDelivered && (
               <ActionButton
-                caption='Mark as delivered'
+                caption='تحديد كمُسلم'
                 action={() => deliverOrder(order.id)}
               />
             )}

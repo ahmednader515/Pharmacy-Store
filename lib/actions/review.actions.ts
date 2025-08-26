@@ -4,12 +4,10 @@ import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 
 import { auth } from '@/auth'
-
-import { connectToDatabase } from '../db'
+import { prisma } from '../prisma'
 import { formatError } from '../utils'
 import { ReviewInputSchema } from '../validator'
 import { IReviewDetails } from '@/types'
-import data from '../data'
 
 export async function createUpdateReview({
   data,
@@ -19,49 +17,38 @@ export async function createUpdateReview({
   path: string
 }) {
   try {
-    const connection = await connectToDatabase()
     const session = await auth()
-    if (!session) {
+    if (!session?.user?.id) {
       throw new Error('User is not authenticated')
-    }
-
-    if (connection.isMock) {
-      return { success: false, message: 'Cannot create review in mock mode' }
-    }
-
-    if (!connection.prisma) {
-      return { success: false, message: 'Database connection failed' }
     }
 
     const review = ReviewInputSchema.parse({
       ...data,
-      user: session?.user?.id,
+      user: session.user.id,
     })
 
-    const existReview = await connection.prisma.review.findFirst({
+    // Check if user already reviewed this product
+    const existingReview = await prisma.review.findFirst({
       where: {
         productId: review.product,
         userId: review.user,
       }
     })
 
-    if (existReview) {
-      await connection.prisma.review.update({
-        where: { id: existReview.id },
+    if (existingReview) {
+      // Update existing review
+      await prisma.review.update({
+        where: { id: existingReview.id },
         data: {
           comment: review.comment,
           rating: review.rating,
           title: review.title,
+          updatedAt: new Date(),
         }
       })
-      await updateProductReview(review.product)
-      revalidatePath(path)
-      return {
-        success: true,
-        message: 'Review updated successfully',
-      }
     } else {
-      await connection.prisma.review.create({
+      // Create new review
+      await prisma.review.create({
         data: {
           userId: review.user,
           productId: review.product,
@@ -71,14 +58,18 @@ export async function createUpdateReview({
           comment: review.comment,
         }
       })
-      await updateProductReview(review.product)
-      revalidatePath(path)
-      return {
-        success: true,
-        message: 'Review created successfully',
-      }
+    }
+
+    // Update product review statistics
+    await updateProductReviewStats(review.product)
+    
+    revalidatePath(path)
+    return {
+      success: true,
+      message: existingReview ? 'Review updated successfully' : 'Review created successfully',
     }
   } catch (error) {
+    console.error('Review creation error:', error)
     return {
       success: false,
       message: formatError(error),
@@ -86,127 +77,178 @@ export async function createUpdateReview({
   }
 }
 
-const updateProductReview = async (productId: string) => {
-  const connection = await connectToDatabase()
-  
-  if (connection.isMock) {
-    return
-  }
-  
-  if (!connection.prisma) {
-    return
-  }
-  
-  // Calculate the new average rating, number of reviews, and rating distribution
-  const reviews = await connection.prisma.review.findMany({
-    where: { productId },
-    select: { rating: true }
-  })
-  
-  // Calculate the total number of reviews and average rating
-  const totalReviews = reviews.length
-  const avgRating = totalReviews > 0 
-    ? reviews.reduce((sum: number, review: { rating: number }) => sum + review.rating, 0) / totalReviews
-    : 0
-
-  // Calculate rating distribution
-  const ratingMap: { [key: number]: number } = {}
-  for (let i = 1; i <= 5; i++) {
-    ratingMap[i] = reviews.filter((r: { rating: number }) => r.rating === i).length
-  }
-  
-  const ratingDistribution = []
-  for (let i = 1; i <= 5; i++) {
-    ratingDistribution.push({ rating: i, count: ratingMap[i] || 0 })
-  }
-  
-  // Update product fields with calculated values
-  await connection.prisma.product.update({
-    where: { id: productId },
-    data: {
-      avgRating: parseFloat(avgRating.toFixed(1)),
-      numReviews: totalReviews,
-      ratingDistribution,
+const updateProductReviewStats = async (productId: string) => {
+  try {
+    // Get all reviews for this product
+    const reviews = await prisma.review.findMany({
+      where: { productId },
+      select: { rating: true }
+    })
+    
+    if (reviews.length === 0) {
+      // No reviews, reset product stats
+      await prisma.product.update({
+        where: { id: productId },
+        data: {
+          avgRating: 0,
+          numReviews: 0,
+          ratingDistribution: [],
+        }
+      })
+      return
     }
-  })
+
+    // Calculate average rating
+    const totalRating = reviews.reduce((sum, review) => sum + review.rating, 0)
+    const avgRating = totalRating / reviews.length
+
+    // Calculate rating distribution
+    const ratingDistribution = []
+    for (let i = 1; i <= 5; i++) {
+      const count = reviews.filter(r => r.rating === i).length
+      ratingDistribution.push({ rating: i, count })
+    }
+    
+    // Update product with new stats
+    await prisma.product.update({
+      where: { id: productId },
+      data: {
+        avgRating: parseFloat(avgRating.toFixed(1)),
+        numReviews: reviews.length,
+        ratingDistribution,
+      }
+    })
+  } catch (error) {
+    console.error('Error updating product review stats:', error)
+  }
 }
 
 export async function getReviews({
   productId,
-  limit,
-  page,
+  limit = 10,
+  page = 1,
 }: {
   productId: string
   limit?: number
-  page: number
+  page?: number
 }) {
-  const {
-    common: { pageSize },
-  } = data.settings[0];
-  limit = limit || pageSize
-  const connection = await connectToDatabase()
-  
-  if (connection.isMock) {
-    return {
-      data: [],
-      totalPages: 1,
-    }
-  }
-  
-  if (!connection.prisma) {
-    return {
-      data: [],
-      totalPages: 1,
-    }
-  }
-  
-  const skipAmount = (page - 1) * limit
-  const reviews = await connection.prisma.review.findMany({
-    where: { productId },
-    include: {
+  try {
+    const skipAmount = (page - 1) * limit
+    
+    // Get reviews with user information
+    const reviews = await prisma.review.findMany({
+      where: { productId },
+      include: {
+        user: {
+          select: { 
+            name: true,
+            id: true 
+          }
+        }
+      },
+      orderBy: {
+        createdAt: 'desc',
+      },
+      skip: skipAmount,
+      take: limit,
+    })
+
+    // Get total count for pagination
+    const totalReviews = await prisma.review.count({
+      where: { productId }
+    })
+
+    const totalPages = Math.ceil(totalReviews / limit)
+
+    // Transform reviews to match expected format
+    const transformedReviews: IReviewDetails[] = reviews.map(review => ({
+      id: review.id,
+      product: review.productId,
+      user: review.user.id,
+      rating: review.rating,
+      title: review.title,
+      comment: review.comment,
+      isVerifiedPurchase: review.isVerifiedPurchase,
+      createdAt: review.createdAt.toISOString(),
       user: {
-        select: { name: true }
+        name: review.user.name
       }
-    },
-    orderBy: {
-      createdAt: 'desc',
-    },
-    skip: skipAmount,
-    take: limit,
-  })
-  const reviewsCount = await connection.prisma.review.count({
-    where: { productId }
-  })
-  return {
-    data: JSON.parse(JSON.stringify(reviews)) as IReviewDetails[],
-    totalPages: reviewsCount === 0 ? 1 : Math.ceil(reviewsCount / limit),
+    }))
+
+    return {
+      data: transformedReviews,
+      totalPages: totalPages === 0 ? 1 : totalPages,
+      totalReviews,
+    }
+  } catch (error) {
+    console.error('Error fetching reviews:', error)
+    return {
+      data: [],
+      totalPages: 1,
+      totalReviews: 0,
+    }
   }
 }
 
-export const getReviewByProductId = async ({
-  productId,
-}: {
-  productId: string
-}) => {
-  const connection = await connectToDatabase()
-  const session = await auth()
-  if (!session) {
-    throw new Error('User is not authenticated')
-  }
-  
-  if (connection.isMock) {
+export const getUserReviewForProduct = async (productId: string) => {
+  try {
+    const session = await auth()
+    if (!session?.user?.id) {
+      return null
+    }
+    
+    const review = await prisma.review.findFirst({
+      where: {
+        productId,
+        userId: session.user.id,
+      },
+    })
+    
+    return review
+  } catch (error) {
+    console.error('Error fetching user review:', error)
     return null
   }
-  
-  if (!connection.prisma) {
-    return null
+}
+
+export const deleteReview = async (reviewId: string, path: string) => {
+  try {
+    const session = await auth()
+    if (!session?.user?.id) {
+      throw new Error('User is not authenticated')
+    }
+
+    // Get the review to check ownership and get productId
+    const review = await prisma.review.findUnique({
+      where: { id: reviewId },
+      select: { userId: true, productId: true }
+    })
+
+    if (!review) {
+      throw new Error('Review not found')
+    }
+
+    if (review.userId !== session.user.id) {
+      throw new Error('You can only delete your own reviews')
+    }
+
+    // Delete the review
+    await prisma.review.delete({
+      where: { id: reviewId }
+    })
+
+    // Update product review stats
+    await updateProductReviewStats(review.productId)
+    
+    revalidatePath(path)
+    return {
+      success: true,
+      message: 'Review deleted successfully',
+    }
+  } catch (error) {
+    return {
+      success: false,
+      message: formatError(error),
+    }
   }
-  
-  const review = await connection.prisma.review.findFirst({
-    where: {
-      productId,
-      userId: session?.user?.id,
-    },
-  })
-  return review ? (JSON.parse(JSON.stringify(review)) as any) : null
 }

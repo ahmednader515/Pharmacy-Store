@@ -12,29 +12,19 @@ import {
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
+
 import { useToast } from '@/hooks/use-toast'
 import { createOrder } from '@/lib/actions/order.actions'
-import {
-  calculateFutureDate,
-  formatDateTime,
-  timeUntilMidnight,
-} from '@/lib/utils'
+
 import { ShippingAddressSchema } from '@/lib/validator'
 import { zodResolver } from '@hookform/resolvers/zod'
-import Image from 'next/image'
+
 import { useRouter } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { SubmitHandler, useForm } from 'react-hook-form'
 import CheckoutFooter from './checkout-footer'
 import { ShippingAddress } from '@/types'
-import useIsMounted from '@/hooks/use-is-mounted'
+
 import Link from 'next/link'
 import useCartStore from '@/hooks/use-cart-store'
 import ProductPrice from '@/components/shared/product/product-price'
@@ -43,48 +33,45 @@ import data from '@/lib/data'
 const shippingAddressDefaultValues =
   process.env.NODE_ENV === 'development'
     ? {
-        fullName: 'Basir',
-        street: '1911, 65 Sherbrooke Est',
-        city: 'Montreal',
+        street: '1911, 65 Sherbrooke Est, Apt 101',
         province: 'Quebec',
-        phone: '4181234567',
-        postalCode: 'H2X 1C4',
-        country: 'Canada',
+        area: 'Downtown',
+        apartment: 'Apt 101',
+        building: 'Building A',
+        floor: '1st Floor',
+        landmark: 'Near Metro Station',
       }
     : {
-        fullName: '',
         street: '',
-        city: '',
         province: '',
-        phone: '',
-        postalCode: '',
-        country: '',
+        area: '',
+        apartment: '',
+        building: '',
+        floor: '',
+        landmark: '',
       }
 
 export default function CheckoutForm() {
-  const { site, availablePaymentMethods, defaultPaymentMethod, availableDeliveryDates } = data.settings[0];
+  const { site, availablePaymentMethods, defaultPaymentMethod } = data.settings[0];
   const { toast } = useToast()
   const router = useRouter()
 
   const {
     cart: {
-      items,
       itemsPrice,
       shippingPrice,
       taxPrice,
       totalPrice,
       shippingAddress,
-      deliveryDateIndex,
-      paymentMethod = 'Credit Card',
+      paymentMethod = 'دفع عند الاستلام',
     },
     setShippingAddress,
     setPaymentMethod,
-    updateItem,
-    removeItem,
     clearCart,
-    setDeliveryDateIndex,
+    cleanupInvalidItems,
+    regenerateClientIds,
   } = useCartStore()
-  const isMounted = useIsMounted()
+
 
   const shippingAddressForm = useForm<ShippingAddress>({
     resolver: zodResolver(ShippingAddressSchema),
@@ -95,37 +82,20 @@ export default function CheckoutForm() {
     setIsAddressSelected(true)
   }
 
-  useEffect(() => {
-    if (!isMounted || !shippingAddress) return
-    shippingAddressForm.setValue('fullName', shippingAddress.fullName)
-    shippingAddressForm.setValue('street', shippingAddress.street)
-    shippingAddressForm.setValue('city', shippingAddress.city)
-    shippingAddressForm.setValue('country', shippingAddress.country)
-    shippingAddressForm.setValue('postalCode', shippingAddress.postalCode)
-    shippingAddressForm.setValue('province', shippingAddress.province)
-    shippingAddressForm.setValue('phone', shippingAddress.phone)
-  }, [items, isMounted, router, shippingAddress, shippingAddressForm])
+
 
   const [isAddressSelected, setIsAddressSelected] = useState<boolean>(false)
   const [isPaymentMethodSelected, setIsPaymentMethodSelected] =
     useState<boolean>(false)
-  const [isDeliveryDateSelected, setIsDeliveryDateSelected] =
-    useState<boolean>(false)
 
   const handlePlaceOrder = async () => {
-    const res = await createOrder({
-      items,
-      shippingAddress,
-      expectedDeliveryDate: calculateFutureDate(
-        availableDeliveryDates[deliveryDateIndex!].daysToDeliver
-      ),
-      deliveryDateIndex,
-      paymentMethod,
-      itemsPrice,
-      shippingPrice,
-      taxPrice,
-      totalPrice,
-    })
+    // Ensure all items have valid clientIds before placing order
+    regenerateClientIds()
+    
+    // Get the current cart state
+    const currentCart = useCartStore.getState().cart
+    
+    const res = await createOrder(currentCart)
     if (!res.success) {
       toast({
         description: res.message,
@@ -156,11 +126,10 @@ export default function CheckoutForm() {
               className='rounded-full w-full'
               onClick={handleSelectShippingAddress}
             >
-              Ship to this address
+              التوصيل إلى هذا العنوان
             </Button>
             <p className='text-xs text-center py-2'>
-              Choose a shipping address and payment method in order to calculate
-              shipping, handling, and tax.
+              اختر عنوان التوصيل وطريقة الدفع لحساب رسوم التوصيل والمعالجة والضريبة.
             </p>
           </div>
         )}
@@ -170,52 +139,47 @@ export default function CheckoutForm() {
               className='rounded-full w-full'
               onClick={handleSelectPaymentMethod}
             >
-              Use this payment method
+              استخدم طريقة الدفع هذه
             </Button>
 
             <p className='text-xs text-center py-2'>
-              Choose a payment method to continue checking out. You&apos;ll
-              still have a chance to review and edit your order before it&apos;s
-              final.
+              اختر طريقة الدفع للمتابعة. ستتمكن من مراجعة وتعديل طلبك قبل أن يصبح نهائياً.
             </p>
+            
+
           </div>
         )}
         {isPaymentMethodSelected && isAddressSelected && (
           <div>
             <Button onClick={handlePlaceOrder} className='rounded-full w-full'>
-              Place Your Order
+              تأكيد الطلب
             </Button>
-            <p className='text-xs text-center py-2'>
-              By placing your order, you agree to {site.name}&apos;s{' '}
-              <Link href='/page/privacy-policy'>privacy notice</Link> and
-              <Link href='/page/conditions-of-use'> conditions of use</Link>.
-            </p>
           </div>
         )}
 
         <div>
-          <div className='text-lg font-bold'>Order Summary</div>
+          <div className='text-lg font-bold'>ملخص الطلب</div>
           <div className='space-y-2'>
             <div className='flex justify-between'>
-              <span>Items:</span>
+              <span>المنتجات:</span>
               <span>
                 <ProductPrice price={itemsPrice} plain />
               </span>
             </div>
             <div className='flex justify-between'>
-              <span>Shipping & Handling:</span>
+              <span>التوصيل والمعالجة:</span>
               <span>
                 {shippingPrice === undefined ? (
                   '--'
                 ) : shippingPrice === 0 ? (
-                  'FREE'
+                  'مجاني'
                 ) : (
                   <ProductPrice price={shippingPrice} plain />
                 )}
               </span>
             </div>
             <div className='flex justify-between'>
-              <span> Tax:</span>
+              <span>الضريبة:</span>
               <span>
                 {taxPrice === undefined ? (
                   '--'
@@ -225,7 +189,7 @@ export default function CheckoutForm() {
               </span>
             </div>
             <div className='flex justify-between  pt-4 font-bold text-lg'>
-              <span> Order Total:</span>
+              <span>المجموع الكلي:</span>
               <span>
                 <ProductPrice price={totalPrice} plain />
               </span>
@@ -237,7 +201,7 @@ export default function CheckoutForm() {
   )
 
   return (
-    <main className='max-w-6xl mx-auto highlight-link'>
+    <main className='max-w-6xl mx-auto highlight-link' dir='rtl'>
       <div className='grid md:grid-cols-4 gap-6'>
         <div className='md:col-span-3'>
           {/* shipping address */}
@@ -246,13 +210,16 @@ export default function CheckoutForm() {
               <div className='grid grid-cols-1 md:grid-cols-12    my-3  pb-3'>
                 <div className='col-span-5 flex text-lg font-bold '>
                   <span className='w-8'>1 </span>
-                  <span>Shipping address</span>
+                  <span>عنوان التوصيل</span>
                 </div>
                 <div className='col-span-5 '>
                   <p>
-                    {shippingAddress.fullName} <br />
                     {shippingAddress.street} <br />
-                    {`${shippingAddress.city}, ${shippingAddress.province}, ${shippingAddress.postalCode}, ${shippingAddress.country}`}
+                    {shippingAddress.building && `${shippingAddress.building}, `}
+                    {shippingAddress.apartment && `${shippingAddress.apartment}, `}
+                    {shippingAddress.floor && `${shippingAddress.floor}, `}
+                    {`${shippingAddress.area}, ${shippingAddress.province}`}
+                    {shippingAddress.landmark && <><br />{shippingAddress.landmark}</>}
                   </p>
                 </div>
                 <div className='col-span-2'>
@@ -261,10 +228,9 @@ export default function CheckoutForm() {
                     onClick={() => {
                       setIsAddressSelected(false)
                       setIsPaymentMethodSelected(true)
-                      setIsDeliveryDateSelected(true)
                     }}
                   >
-                    Change
+                    تغيير
                   </Button>
                 </div>
               </div>
@@ -272,7 +238,7 @@ export default function CheckoutForm() {
               <>
                 <div className='flex text-primary text-lg font-bold my-2'>
                   <span className='w-8'>1 </span>
-                  <span>Enter shipping address</span>
+                  <span>أدخل عنوان التوصيل</span>
                 </div>
                 <Form {...shippingAddressForm}>
                   <form
@@ -282,40 +248,22 @@ export default function CheckoutForm() {
                     )}
                     className='space-y-4'
                   >
-                    <Card className='md:ml-8 my-4'>
+                    <Card className='md:mr-8 my-4'>
                       <CardContent className='p-4 space-y-2'>
                         <div className='text-lg font-bold mb-2'>
-                          Your address
+                          عنوانك
                         </div>
 
-                        <div className='flex flex-col gap-5 md:flex-row'>
-                          <FormField
-                            control={shippingAddressForm.control}
-                            name='fullName'
-                            render={({ field }) => (
-                              <FormItem className='w-full'>
-                                <FormLabel>Full Name</FormLabel>
-                                <FormControl>
-                                  <Input
-                                    placeholder='Enter full name'
-                                    {...field}
-                                  />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-                        </div>
                         <div>
                           <FormField
                             control={shippingAddressForm.control}
                             name='street'
                             render={({ field }) => (
                               <FormItem className='w-full'>
-                                <FormLabel>Address</FormLabel>
+                                <FormLabel>العنوان (الشارع، الشقة، الجناح، الوحدة، إلخ)</FormLabel>
                                 <FormControl>
                                   <Input
-                                    placeholder='Enter address'
+                                    placeholder='أدخل العنوان'
                                     {...field}
                                   />
                                 </FormControl>
@@ -324,29 +272,96 @@ export default function CheckoutForm() {
                             )}
                           />
                         </div>
+
                         <div className='flex flex-col gap-5 md:flex-row'>
-                          <FormField
-                            control={shippingAddressForm.control}
-                            name='city'
-                            render={({ field }) => (
-                              <FormItem className='w-full'>
-                                <FormLabel>City</FormLabel>
-                                <FormControl>
-                                  <Input placeholder='Enter city' {...field} />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
                           <FormField
                             control={shippingAddressForm.control}
                             name='province'
                             render={({ field }) => (
                               <FormItem className='w-full'>
-                                <FormLabel>Province</FormLabel>
+                                <FormLabel>المحافظة</FormLabel>
+                                <FormControl>
+                                  <select
+                                    {...field}
+                                    className='w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary'
+                                  >
+                                    <option value=''>اختر المحافظة</option>
+                                    <option value='القاهرة'>القاهرة</option>
+                                    <option value='الجيزة'>الجيزة</option>
+                                    <option value='الإسكندرية'>الإسكندرية</option>
+                                    <option value='أسيوط'>أسيوط</option>
+                                    <option value='سوهاج'>سوهاج</option>
+                                    <option value='قنا'>قنا</option>
+                                    <option value='الأقصر'>الأقصر</option>
+                                    <option value='أسوان'>أسوان</option>
+                                    <option value='بني سويف'>بني سويف</option>
+                                    <option value='المنيا'>المنيا</option>
+                                    <option value='الفيوم'>الفيوم</option>
+                                    <option value='المنوفية'>المنوفية</option>
+                                    <option value='الغربية'>الغربية</option>
+                                    <option value='كفر الشيخ'>كفر الشيخ</option>
+                                    <option value='الدقهلية'>الدقهلية</option>
+                                    <option value='الشرقية'>الشرقية</option>
+                                    <option value='البحيرة'>البحيرة</option>
+                                    <option value='دمياط'>دمياط</option>
+                                    <option value='بورسعيد'>بورسعيد</option>
+                                    <option value='الإسماعيلية'>الإسماعيلية</option>
+                                    <option value='السويس'>السويس</option>
+                                    <option value='شمال سيناء'>شمال سيناء</option>
+                                    <option value='جنوب سيناء'>جنوب سيناء</option>
+                                    <option value='البحر الأحمر'>البحر الأحمر</option>
+                                    <option value='الوادي الجديد'>الوادي الجديد</option>
+                                    <option value='مطروح'>مطروح</option>
+                                    <option value='شرم الشيخ'>شرم الشيخ</option>
+                                  </select>
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                          <FormField
+                            control={shippingAddressForm.control}
+                            name='area'
+                            render={({ field }) => (
+                              <FormItem className='w-full'>
+                                <FormLabel>المنطقة</FormLabel>
+                                <FormControl>
+                                  <select
+                                    {...field}
+                                    className='w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary'
+                                  >
+                                    <option value=''>اختر المنطقة</option>
+                                    <option value='القاهرة الجديدة'>القاهرة الجديدة</option>
+                                    <option value='مدينة نصر'>مدينة نصر</option>
+                                    <option value='المعادي'>المعادي</option>
+                                    <option value='مصر الجديدة'>مصر الجديدة</option>
+                                    <option value='الزمالك'>الزمالك</option>
+                                    <option value='الدقي'>الدقي</option>
+                                    <option value='المهندسين'>المهندسين</option>
+                                    <option value='الهرم'>الهرم</option>
+                                    <option value='6 أكتوبر'>6 أكتوبر</option>
+                                    <option value='الشيخ زايد'>الشيخ زايد</option>
+                                    <option value='العبور'>العبور</option>
+                                    <option value='بدر'>بدر</option>
+                                    <option value='العاصمة الإدارية'>العاصمة الإدارية</option>
+                                  </select>
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                        </div>
+
+                        <div className='flex flex-col gap-5 md:flex-row'>
+                          <FormField
+                            control={shippingAddressForm.control}
+                            name='apartment'
+                            render={({ field }) => (
+                              <FormItem className='w-full'>
+                                <FormLabel>شقة</FormLabel>
                                 <FormControl>
                                   <Input
-                                    placeholder='Enter province'
+                                    placeholder='أدخل رقم الشقة'
                                     {...field}
                                   />
                                 </FormControl>
@@ -356,13 +371,26 @@ export default function CheckoutForm() {
                           />
                           <FormField
                             control={shippingAddressForm.control}
-                            name='country'
+                            name='building'
                             render={({ field }) => (
                               <FormItem className='w-full'>
-                                <FormLabel>Country</FormLabel>
+                                <FormLabel>المبني</FormLabel>
+                                <FormControl>
+                                  <Input placeholder='أدخل اسم المبني' {...field} />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                          <FormField
+                            control={shippingAddressForm.control}
+                            name='floor'
+                            render={({ field }) => (
+                              <FormItem className='w-full'>
+                                <FormLabel>طابق</FormLabel>
                                 <FormControl>
                                   <Input
-                                    placeholder='Enter country'
+                                    placeholder='أدخل الطابق'
                                     {...field}
                                   />
                                 </FormControl>
@@ -371,32 +399,17 @@ export default function CheckoutForm() {
                             )}
                           />
                         </div>
-                        <div className='flex flex-col gap-5 md:flex-row'>
+
+                        <div>
                           <FormField
                             control={shippingAddressForm.control}
-                            name='postalCode'
+                            name='landmark'
                             render={({ field }) => (
                               <FormItem className='w-full'>
-                                <FormLabel>Postal Code</FormLabel>
+                                <FormLabel>علامة</FormLabel>
                                 <FormControl>
                                   <Input
-                                    placeholder='Enter postal code'
-                                    {...field}
-                                  />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-                          <FormField
-                            control={shippingAddressForm.control}
-                            name='phone'
-                            render={({ field }) => (
-                              <FormItem className='w-full'>
-                                <FormLabel>Phone number</FormLabel>
-                                <FormControl>
-                                  <Input
-                                    placeholder='Enter phone number'
+                                    placeholder='أدخل علامة مميزة'
                                     {...field}
                                   />
                                 </FormControl>
@@ -411,7 +424,7 @@ export default function CheckoutForm() {
                           type='submit'
                           className='rounded-full font-bold'
                         >
-                          Ship to this address
+                          توصيل الي هذا العنوان
                         </Button>
                       </CardFooter>
                     </Card>
@@ -426,7 +439,7 @@ export default function CheckoutForm() {
               <div className='grid  grid-cols-1 md:grid-cols-12  my-3 pb-3'>
                 <div className='flex text-lg font-bold  col-span-5'>
                   <span className='w-8'>2 </span>
-                  <span>Payment Method</span>
+                  <span>طريقة الدفع</span>
                 </div>
                 <div className='col-span-5 '>
                   <p>{paymentMethod}</p>
@@ -436,10 +449,9 @@ export default function CheckoutForm() {
                     variant='outline'
                     onClick={() => {
                       setIsPaymentMethodSelected(false)
-                      if (paymentMethod) setIsDeliveryDateSelected(true)
                     }}
                   >
-                    Change
+                    تغيير
                   </Button>
                 </div>
               </div>
@@ -447,9 +459,9 @@ export default function CheckoutForm() {
               <>
                 <div className='flex text-primary text-lg font-bold my-2'>
                   <span className='w-8'>2 </span>
-                  <span>Choose a payment method</span>
+                  <span>اختر طريقة الدفع</span>
                 </div>
-                <Card className='md:ml-8 my-4'>
+                <Card className='md:mr-8 my-4'>
                   <CardContent className='p-4'>
                     <RadioGroup
                       value={paymentMethod}
@@ -462,7 +474,7 @@ export default function CheckoutForm() {
                             id={`payment-${pm.name}`}
                           />
                           <Label
-                            className='font-bold pl-2 cursor-pointer'
+                            className='font-bold pr-2 cursor-pointer text-right w-full'
                             htmlFor={`payment-${pm.name}`}
                           >
                             {pm.name}
@@ -476,7 +488,7 @@ export default function CheckoutForm() {
                       onClick={handleSelectPaymentMethod}
                       className='rounded-full font-bold'
                     >
-                      Use this payment method
+                      استخدم طريقة الدفع هذه
                     </Button>
                   </CardFooter>
                 </Card>
@@ -484,191 +496,14 @@ export default function CheckoutForm() {
             ) : (
               <div className='flex text-muted-foreground text-lg font-bold my-4 py-3'>
                 <span className='w-8'>2 </span>
-                <span>Choose a payment method</span>
+                <span>اختر طريقة الدفع</span>
               </div>
             )}
           </div>
-          {/* items and delivery date */}
-          <div>
-            {isDeliveryDateSelected && deliveryDateIndex != undefined ? (
-              <div className='grid  grid-cols-1 md:grid-cols-12  my-3 pb-3'>
-                <div className='flex text-lg font-bold  col-span-5'>
-                  <span className='w-8'>3 </span>
-                  <span>Items and shipping</span>
-                </div>
-                <div className='col-span-5'>
-                  <p>
-                    Delivery date:{' '}
-                    {
-                      formatDateTime(
-                        calculateFutureDate(
-                          availableDeliveryDates[deliveryDateIndex]
-                            .daysToDeliver
-                        )
-                      ).dateOnly
-                    }
-                  </p>
-                  <ul>
-                    {items.map((item, _index) => (
-                      <li key={_index}>
-                        {item.name} x {item.quantity} = {item.price}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <div className='col-span-2'>
-                  <Button
-                    variant={'outline'}
-                    onClick={() => {
-                      setIsPaymentMethodSelected(true)
-                      setIsDeliveryDateSelected(false)
-                    }}
-                  >
-                    Change
-                  </Button>
-                </div>
-              </div>
-            ) : isPaymentMethodSelected && isAddressSelected ? (
-              <>
-                <div className='flex text-primary  text-lg font-bold my-2'>
-                  <span className='w-8'>3 </span>
-                  <span>Review items and shipping</span>
-                </div>
-                <Card className='md:ml-8'>
-                  <CardContent className='p-4'>
-                    <p className='mb-2'>
-                      <span className='text-lg font-bold text-blue-600'>
-                        Arriving{' '}
-                        {
-                          formatDateTime(
-                            calculateFutureDate(
-                              availableDeliveryDates[deliveryDateIndex!]
-                                .daysToDeliver
-                            )
-                          ).dateOnly
-                        }
-                      </span>{' '}
-                      If you order in the next {timeUntilMidnight().hours} hours
-                      and {timeUntilMidnight().minutes} minutes.
-                    </p>
-                    <div className='grid md:grid-cols-2 gap-6'>
-                      <div>
-                        {items.map((item, _index) => (
-                          <div key={_index} className='flex gap-4 py-2'>
-                            <div className='relative w-16 h-16'>
-                              <Image
-                                src={item.image}
-                                alt={item.name}
-                                fill
-                                sizes='20vw'
-                                style={{
-                                  objectFit: 'contain',
-                                }}
-                              />
-                            </div>
 
-                            <div className='flex-1'>
-                              <p className='font-semibold'>
-                                {item.name}, {item.color}, {item.size}
-                              </p>
-                              <p className='font-bold'>
-                                <ProductPrice price={item.price} plain />
-                              </p>
 
-                              <Select
-                                value={item.quantity.toString()}
-                                onValueChange={(value) => {
-                                  if (value === '0') removeItem(item)
-                                  else updateItem(item, Number(value))
-                                }}
-                              >
-                                <SelectTrigger className='w-24'>
-                                  <SelectValue>
-                                    Qty: {item.quantity}
-                                  </SelectValue>
-                                </SelectTrigger>
-                                <SelectContent position='popper'>
-                                  {Array.from({
-                                    length: item.countInStock,
-                                  }).map((_, i) => (
-                                    <SelectItem key={i + 1} value={`${i + 1}`}>
-                                      {i + 1}
-                                    </SelectItem>
-                                  ))}
-                                  <SelectItem key='delete' value='0'>
-                                    Delete
-                                  </SelectItem>
-                                </SelectContent>
-                              </Select>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                      <div>
-                        <div className=' font-bold'>
-                          <p className='mb-2'> Choose a shipping speed:</p>
-
-                          <ul>
-                            <RadioGroup
-                              value={
-                                availableDeliveryDates[deliveryDateIndex!].name
-                              }
-                              onValueChange={(value) =>
-                                setDeliveryDateIndex(
-                                  availableDeliveryDates.findIndex(
-                                    (address) => address.name === value
-                                  )!
-                                )
-                              }
-                            >
-                              {availableDeliveryDates.map((dd) => (
-                                <div key={dd.name} className='flex'>
-                                  <RadioGroupItem
-                                    value={dd.name}
-                                    id={`address-${dd.name}`}
-                                  />
-                                  <Label
-                                    className='pl-2 space-y-2 cursor-pointer'
-                                    htmlFor={`address-${dd.name}`}
-                                  >
-                                    <div className='text-blue-600 font-semibold'>
-                                      {
-                                        formatDateTime(
-                                          calculateFutureDate(dd.daysToDeliver)
-                                        ).dateOnly
-                                      }
-                                    </div>
-                                    <div>
-                                      {(dd.freeShippingMinPrice > 0 &&
-                                      itemsPrice >= dd.freeShippingMinPrice
-                                        ? 0
-                                        : dd.shippingPrice) === 0 ? (
-                                        'FREE Shipping'
-                                      ) : (
-                                        <ProductPrice
-                                          price={dd.shippingPrice}
-                                          plain
-                                        />
-                                      )}
-                                    </div>
-                                  </Label>
-                                </div>
-                              ))}
-                            </RadioGroup>
-                          </ul>
-                        </div>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </>
-            ) : (
-              <div className='flex text-muted-foreground text-lg font-bold my-4 py-3'>
-                <span className='w-8'>3 </span>
-                <span>Items and shipping</span>
-              </div>
-            )}
-          </div>
+              
+            
           {isPaymentMethodSelected && isAddressSelected && (
             <div className='mt-6'>
               <div className='block md:hidden'>
@@ -678,24 +513,11 @@ export default function CheckoutForm() {
               <Card className='hidden md:block '>
                 <CardContent className='p-4 flex flex-col md:flex-row justify-between items-center gap-3'>
                   <Button onClick={handlePlaceOrder} className='rounded-full'>
-                    Place Your Order
+                    تأكيد الطلب
                   </Button>
                   <div className='flex-1'>
                     <p className='font-bold text-lg'>
-                      Order Total: <ProductPrice price={totalPrice} plain />
-                    </p>
-                    <p className='text-xs'>
-                      {' '}
-                      By placing your order, you agree to {
-                        site.name
-                      }&apos;s{' '}
-                      <Link href='/page/privacy-policy'>privacy notice</Link>{' '}
-                      and
-                      <Link href='/page/conditions-of-use'>
-                        {' '}
-                        conditions of use
-                      </Link>
-                      .
+                      المجموع الكلي: <ProductPrice price={totalPrice} plain />
                     </p>
                   </div>
                 </CardContent>

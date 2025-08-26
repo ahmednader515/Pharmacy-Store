@@ -351,7 +351,7 @@ export default function ActionButton({
 import ActionButton from '../action-button'
 import { deliverOrder, updateOrderToPaid } from '@/lib/actions/order.actions'
   isAdmin,
-            {isAdmin && !isPaid && paymentMethod === 'Cash On Delivery' && (
+            {isAdmin && !isPaid && paymentMethod === 'دفع عند الاستلام' && (
               <ActionButton
                 caption='Mark as paid'
                 action={() => updateOrderToPaid(order._id)}

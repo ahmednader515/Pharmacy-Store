@@ -84,7 +84,7 @@ export async function deleteWebPage(id: string) {
     revalidatePath('/admin/web-pages')
     return {
       success: true,
-      message: 'WebPage deleted successfully',
+      message: 'تم الحذف بنجاح',
     }
   } catch (error) {
     return { success: false, message: formatError(error) }

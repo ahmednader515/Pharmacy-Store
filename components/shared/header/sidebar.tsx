@@ -8,10 +8,34 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@/components/ui/drawer";
-import { Menu, UserCircle, X, ChevronRight } from "lucide-react";
+import { Menu, UserCircle, X, ChevronRight, Home } from "lucide-react";
 import Link from "next/link";
 import { SignOut } from "@/lib/actions/user.actions";
 import { auth } from "@/auth";
+
+// Arabic translations for categories
+const categoryTranslations: { [key: string]: string } = {
+  'Pain Relief': 'تسكين الآلام',
+  'Vitamins & Supplements': 'فيتامينات ومكملات غذائية',
+  'Allergy & Sinus': 'الحساسية والجيوب الأنفية',
+  'Digestive Health': 'صحة الجهاز الهضمي',
+  'Cold & Flu': 'نزلات البرد والإنفلونزا',
+  'Prescription Medications': 'الأدوية الموصوفة',
+  'Over-the-Counter': 'الأدوية المتاحة بدون وصفة',
+  'Personal Care': 'العناية الشخصية',
+  'Health & Wellness': 'الصحة والعافية',
+  'First Aid': 'الإسعافات الأولية',
+  'Baby Care': 'العناية بالطفل',
+  'Elderly Care': 'العناية بالمسنين',
+  'Diabetes Care': 'العناية بمرضى السكري',
+  'Heart Health': 'صحة القلب',
+  'Mental Health': 'الصحة النفسية',
+  'Women\'s Health': 'صحة المرأة',
+  'Men\'s Health': 'صحة الرجل',
+  'Skin Care': 'العناية بالبشرة',
+  'Hair Care': 'العناية بالشعر',
+  'Oral Care': 'العناية بالفم والأسنان'
+};
 
 export default async function Sidebar({ categories }: { categories: string[] }) {
   const session = await auth()
@@ -79,13 +103,28 @@ export default async function Sidebar({ categories }: { categories: string[] }) 
               </h2>
             </div>
             <nav className="flex flex-col">
+              {/* Home Page Link */}
+              <DrawerClose asChild>
+                <Link
+                  href="/"
+                  className="flex items-center justify-between item-button sidebar-link"
+                >
+                  <span className="flex items-center gap-2">
+                    <Home className="h-4 w-4" />
+                    الصفحة الرئيسية
+                  </span>
+                  <ChevronRight className="h-4 w-4" />
+                </Link>
+              </DrawerClose>
+              
+              {/* Category Links */}
               {categories.map((category) => (
                 <DrawerClose asChild key={category}>
                   <Link
                     href={`/search?category=${category}`}
                     className={`flex items-center justify-between item-button sidebar-link`}
                   >
-                    <span>{category}</span>
+                    <span>{categoryTranslations[category] || category}</span>
                     <ChevronRight className="h-4 w-4" />
                   </Link>
                 </DrawerClose>

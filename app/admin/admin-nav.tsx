@@ -10,6 +10,7 @@ import {
   ShoppingCart,
   Users,
   FileText,
+  Settings,
 } from 'lucide-react'
 
 const navigation = [
@@ -18,6 +19,7 @@ const navigation = [
   { name: 'الطلبات', href: '/admin/orders', icon: ShoppingCart },
   { name: 'المستخدمون', href: '/admin/users', icon: Users },
   { name: 'صفحات الويب', href: '/admin/web-pages', icon: FileText },
+  { name: 'الإعدادات', href: '/admin/settings', icon: Settings },
 ]
 
 export default function AdminNav() {

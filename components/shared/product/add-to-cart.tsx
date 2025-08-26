@@ -28,8 +28,8 @@ export default function AddToCart({ product, className }: AddToCartProps) {
   const handleAddToCart = async () => {
     if ((product.colors.length > 1 || product.sizes.length > 1) && !selectedVariant) {
       toast({
-        title: 'Please select options',
-        description: 'Choose color and size before adding to cart',
+        title: 'يرجى اختيار الخيارات',
+        description: 'اختر اللون الحجم قبل الإضافة إلى السلة',
         variant: 'destructive',
       })
       return
@@ -47,12 +47,12 @@ export default function AddToCart({ product, className }: AddToCartProps) {
         color: selectedVariant || product.colors[0] || '',
         size: product.sizes[0] || '',
         quantity: 1,
-        clientId: '',
+        clientId: `${product.id}-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
       }, quantity)
 
       toast({
-        title: 'Added to cart',
-        description: `${product.name} has been added to your cart`,
+        title: 'تمت الإضافة إلى السلة',
+        description: `تم إضافة ${product.name} إلى سلة التسوق الخاصة بك`,
         variant: 'default',
       })
 
@@ -60,20 +60,20 @@ export default function AddToCart({ product, className }: AddToCartProps) {
       setQuantity(1)
     } catch (error) {
       toast({
-        title: 'Error',
-        description: 'Failed to add item to cart',
+        title: 'خطأ',
+        description: 'فشل في إضافة العنصر إلى السلة',
         variant: 'destructive',
       })
     }
   }
 
   return (
-    <div className={`space-y-4 ${className}`}>
+    <div className={`space-y-4 ${className}`} dir="rtl">
       {(product.colors.length > 1 || product.sizes.length > 1) && (
         <div className='space-y-3'>
           {product.colors.length > 1 && (
             <div>
-              <label className='font-medium mb-2 block'>Color:</label>
+              <label className='font-medium mb-2 block'>اللون:</label>
               <div className='flex gap-2'>
                 {product.colors.map((color) => (
                   <button
@@ -91,7 +91,7 @@ export default function AddToCart({ product, className }: AddToCartProps) {
           )}
           {product.sizes.length > 1 && (
             <div>
-              <label className='font-medium mb-2 block'>Size:</label>
+              <label className='font-medium mb-2 block'>الحجم:</label>
               <div className='flex gap-2'>
                 {product.sizes.map((size) => (
                   <button
@@ -143,8 +143,8 @@ export default function AddToCart({ product, className }: AddToCartProps) {
         size='lg'
         disabled={product.countInStock === 0}
       >
-        <ShoppingCart className='mr-2 h-5 w-5' />
-        {product.countInStock === 0 ? 'Out of Stock' : 'Add to Cart'}
+        <ShoppingCart className='ml-2 h-5 w-5' />
+        {product.countInStock === 0 ? 'نفذت الكمية' : 'أضف إلى السلة'}
       </Button>
     </div>
   )
