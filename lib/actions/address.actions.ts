@@ -3,11 +3,11 @@
 import { auth } from '@/auth'
 import { connectToDatabase } from '@/lib/db'
 import { formatError } from '@/lib/utils'
-import { ShippingAddress } from '@/types'
+import { UserAddress } from '@/lib/validator'
 import data from '@/lib/data'
 
 // CREATE ADDRESS
-export async function createAddress(address: ShippingAddress) {
+export async function createAddress(address: UserAddress) {
   try {
     const session = await auth()
     if (!session?.user?.id) {
@@ -42,7 +42,7 @@ export async function createAddress(address: ShippingAddress) {
 }
 
 // UPDATE ADDRESS
-export async function updateAddress(index: number, address: ShippingAddress) {
+export async function updateAddress(index: number, address: UserAddress) {
   try {
     const session = await auth()
     if (!session?.user?.id) {
@@ -77,7 +77,7 @@ export async function updateAddress(index: number, address: ShippingAddress) {
 }
 
 // DELETE ADDRESS
-export async function deleteAddress(address: ShippingAddress) {
+export async function deleteAddress(address: UserAddress) {
   try {
     const session = await auth()
     if (!session?.user?.id) {
@@ -110,7 +110,7 @@ export async function deleteAddress(address: ShippingAddress) {
 }
 
 // SET DEFAULT ADDRESS
-export async function setDefaultAddress(address: ShippingAddress) {
+export async function setDefaultAddress(address: UserAddress) {
   try {
     const session = await auth()
     if (!session?.user?.id) {

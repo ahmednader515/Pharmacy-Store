@@ -23,7 +23,7 @@ export type IReviewInput = z.infer<typeof ReviewInputSchema>
 export type IReviewDetails = IReviewInput & {
   id: string
   createdAt: string
-  user: {
+  userDetails: {
     name: string
   }
 }

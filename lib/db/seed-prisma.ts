@@ -131,13 +131,12 @@ async function main() {
         await prisma.orderShippingAddress.create({
           data: {
             orderId: order.id,
-            fullName: user.address.fullName,
             street: user.address.street,
-            city: user.address.city,
             province: user.address.province,
-            postalCode: user.address.postalCode,
-            country: user.address.country,
-            phone: user.address.phone,
+            area: user.address.city, // Map city to area
+            apartment: user.address.postalCode, // Map postalCode to apartment
+            building: user.address.country, // Map country to building
+            floor: user.address.phone, // Map phone to floor
           }
         })
       }

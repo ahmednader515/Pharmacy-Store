@@ -40,7 +40,7 @@ export default async function AdminUser(props: {
           <TableHeader>
             <TableRow className="bg-gray-100 border-b-2 border-gray-300">
               <TableHead className='text-right bg-gray-100 text-gray-800 font-semibold py-4 px-4'>الاسم</TableHead>
-              <TableHead className='text-right bg-gray-100 text-gray-800 font-semibold py-4 px-4'>البريد الإلكتروني</TableHead>
+              <TableHead className='text-right bg-gray-100 text-gray-800 font-semibold py-4 px-4'>رقم الهاتف</TableHead>
               <TableHead className='text-right bg-gray-100 text-gray-800 font-semibold py-4 px-4'>الدور</TableHead>
               <TableHead className='text-right bg-gray-100 text-gray-800 font-semibold py-4 px-4'>الإجراءات</TableHead>
             </TableRow>
@@ -49,7 +49,7 @@ export default async function AdminUser(props: {
             {users?.data.map((user: IUserInput & { id: string }) => (
               <TableRow key={user.id} className="hover:bg-gray-50 border-b border-gray-200">
                 <TableCell className='text-right py-4 px-4 font-medium'>{user.name}</TableCell>
-                <TableCell className='text-right py-4 px-4 text-gray-700'>{user.email}</TableCell>
+                <TableCell className='text-right py-4 px-4 text-gray-700'>{user.phone}</TableCell>
                 <TableCell className='text-right py-4 px-4'>
                   <span className={`px-2 py-1 rounded-full text-xs font-medium ${
                     user.role === 'Admin' ? 'bg-purple-100 text-purple-800' : 'bg-blue-100 text-blue-800'

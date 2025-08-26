@@ -199,6 +199,19 @@ export const UserNameSchema = z.object({
   name: UserName,
 })
 
+export const UserAddressSchema = z.object({
+  fullName: z.string().min(1, 'Full name is required'),
+  street: z.string().min(1, 'Street is required'),
+  city: z.string().min(1, 'City is required'),
+  province: z.string().min(1, 'Province is required'),
+  postalCode: z.string().min(1, 'Postal code is required'),
+  country: z.string().min(1, 'Country is required'),
+  phone: z.string().min(1, 'Phone number is required'),
+  isDefault: z.boolean().optional(),
+})
+
+export type UserAddress = z.infer<typeof UserAddressSchema>
+
 // WEBPAGE
 export const WebPageInputSchema = z.object({
   title: z.string().min(3, 'Title must be at least 3 characters'),

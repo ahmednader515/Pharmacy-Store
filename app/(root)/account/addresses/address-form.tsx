@@ -17,7 +17,7 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
-import { ShippingAddressSchema, ShippingAddress } from '@/lib/validator'
+import { UserAddressSchema } from '@/lib/validator'
 import { createAddress, updateAddress } from '@/lib/actions/address.actions'
 
 interface AddressFormProps {
@@ -86,8 +86,8 @@ export default function AddressForm({ mode, addressIndex }: AddressFormProps) {
   const { toast } = useToast()
   const [loading, setLoading] = useState(false)
 
-  const form = useForm<z.infer<typeof ShippingAddressSchema>>({
-    resolver: zodResolver(ShippingAddressSchema),
+  const form = useForm<z.infer<typeof UserAddressSchema>>({
+    resolver: zodResolver(UserAddressSchema),
     defaultValues: {
       fullName: '',
       street: '',
@@ -108,7 +108,7 @@ export default function AddressForm({ mode, addressIndex }: AddressFormProps) {
     }
   }, [mode, addressIndex, session, form])
 
-  const onSubmit = async (values: z.infer<typeof ShippingAddressSchema>) => {
+  const onSubmit = async (values: z.infer<typeof UserAddressSchema>) => {
     setLoading(true)
     try {
       let result

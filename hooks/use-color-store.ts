@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-empty-object-type */
 // first copy theme color from https://ui.shadcn.com/themes
 // then in chatgpt:
 // PROMPT: convert this css to js object. don't convert css variable to cameCase
@@ -9,7 +8,7 @@ import { persist } from 'zustand/middleware'
 type ColorState = {
   availableColors: {
     name: string
-    root: {}
+    root: Record<string, string>
   }[]
   defaultColor: string
   userColor?: string

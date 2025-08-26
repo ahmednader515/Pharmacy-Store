@@ -30,7 +30,6 @@ export default function OrderDetailsForm({
   const {
     shippingAddress,
     items,
-    orderItems,
     itemsPrice,
     taxPrice,
     shippingPrice,
@@ -60,13 +59,12 @@ export default function OrderDetailsForm({
     )
   }
 
-  // Use items or orderItems, whichever is available
-  const orderItemsList = items || orderItems || []
+  // Use items
+  const orderItemsList = items || []
   
   // Debug logging
   console.log('Order data received:', order)
   console.log('Items:', items)
-  console.log('OrderItems:', orderItems)
   console.log('OrderItemsList:', orderItemsList)
   console.log('ShippingAddress:', shippingAddress)
   
@@ -76,7 +74,7 @@ export default function OrderDetailsForm({
         لا توجد منتجات في الطلب
         <br />
         <small className="text-xs mt-2">
-          Items: {items?.length || 0}, OrderItems: {orderItems?.length || 0}
+          Items: {items?.length || 0}
         </small>
       </div>
     )
@@ -137,7 +135,7 @@ export default function OrderDetailsForm({
               </TableHeader>
               <TableBody>
                 {orderItemsList.map((item, index) => (
-                  <TableRow key={item.slug || item.productId || `item-${index}`}>
+                  <TableRow key={item.slug || item.product || `item-${index}`}>
                     <TableCell>
                       <Link
                         href={`/product/${item.slug || '#'}`}

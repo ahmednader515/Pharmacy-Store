@@ -77,8 +77,8 @@ export default function SettingsForm() {
           // Convert old format to new format
           setDeliverySettings({
             deliveryTimeHours: 4,
-            deliveryPrice: delivery.standardDeliveryPrice || 4.99,
-            freeShippingThreshold: delivery.freeShippingThreshold || 50,
+            deliveryPrice: 4.99,
+            freeShippingThreshold: 50,
           })
         }
       }

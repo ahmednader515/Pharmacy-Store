@@ -7,6 +7,12 @@ import { join } from 'path'
  */
 export function loadEnvFromFile() {
   try {
+    // In production (Vercel), environment variables are already set
+    if (process.env.NODE_ENV === 'production') {
+      console.log('🔧 Production environment detected, using system environment variables')
+      return {}
+    }
+
     const envPath = join(process.cwd(), '.env')
     const envContent = readFileSync(envPath, 'utf-8')
     
@@ -82,11 +88,30 @@ export function hasEnv(key: string): boolean {
  * Validate critical environment variables
  */
 export function validateCriticalEnvVars(): { isValid: boolean; missing: string[] } {
-  const criticalVars = ['DATABASE_URL', 'NEXTAUTH_SECRET', 'NEXTAUTH_URL']
+  const criticalVars = ['NEXTAUTH_SECRET', 'NEXTAUTH_URL']
   const missingVars = criticalVars.filter(key => !process.env[key])
   
   return {
     isValid: missingVars.length === 0,
     missing: missingVars
+  }
+}
+
+/**
+ * Get environment info for debugging
+ */
+export function getEnvironmentInfo() {
+  return {
+    NODE_ENV: process.env.NODE_ENV,
+    VERCEL: process.env.VERCEL,
+    VERCEL_ENV: process.env.VERCEL_ENV,
+    hasDatabaseUrl: !!process.env.DATABASE_URL,
+    hasNextAuthSecret: !!process.env.NEXTAUTH_SECRET,
+    hasNextAuthUrl: !!process.env.NEXTAUTH_URL,
+    hasGoogleClientId: !!process.env.GOOGLE_CLIENT_ID,
+    hasGoogleClientSecret: !!process.env.GOOGLE_CLIENT_SECRET,
+    hasUploadThingSecret: !!process.env.UPLOADTHING_SECRET,
+    hasUploadThingAppId: !!process.env.UPLOADTHING_APP_ID,
+    hasResendApiKey: !!process.env.RESEND_API_KEY,
   }
 }

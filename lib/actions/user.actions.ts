@@ -92,7 +92,7 @@ export async function registerUser(userSignUp: IUserSignUp) {
     console.error('❌ Error in registerUser:', error)
     
     // Handle specific validation errors
-    if (error.message) {
+    if (error instanceof Error && error.message) {
       if (error.message.includes('validation')) {
         return { success: false, error: 'Please check your input and ensure all fields are filled correctly.' }
       }
@@ -310,6 +310,10 @@ export async function updateUserPassword(user: {
     
     if (!currentUser) {
       return { success: false, message: 'المستخدم غير موجود' }
+    }
+    
+    if (!currentUser.password) {
+      return { success: false, message: 'كلمة المرور غير متوفرة' }
     }
     
     const isCurrentPasswordValid = await bcrypt.compare(user.currentPassword, currentUser.password)

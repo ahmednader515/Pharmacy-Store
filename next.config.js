@@ -16,13 +16,13 @@ const nextConfig = {
     // Only run ESLint on these directories during build
     dirs: ['app', 'components', 'lib', 'hooks'],
     // Don't fail the build on ESLint errors in production
-    ignoreDuringBuilds: process.env.NODE_ENV === 'production',
+    ignoreDuringBuilds: false,
   },
   
   // TypeScript configuration
   typescript: {
     // Don't fail the build on TypeScript errors in production
-    ignoreBuildErrors: process.env.NODE_ENV === 'production',
+    ignoreBuildErrors: false,
   },
   
   // Performance optimizations
@@ -36,7 +36,7 @@ const nextConfig = {
   
   // Reduce bundle size and improve loading
   compiler: {
-    removeConsole: process.env.NODE_ENV === 'production',
+    removeConsole: false, // Keep console logs for debugging in production
   },
   
   // Enable compression

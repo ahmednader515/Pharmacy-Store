@@ -4,7 +4,7 @@ import { deleteReview } from '@/lib/actions/review.actions'
 
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const session = await auth()
@@ -15,7 +15,7 @@ export async function DELETE(
       )
     }
 
-    const reviewId = params.id
+    const { id: reviewId } = await params
     if (!reviewId) {
       return NextResponse.json(
         { error: 'Review ID is required' },

@@ -39,7 +39,6 @@ const UserEditForm = ({ user }: { user: IUserInput & { id: string } }) => {
     defaultValues: {
       _id: user.id,
       name: user.name,
-      email: user.email,
       role: user.role,
     },
   })
@@ -97,19 +96,6 @@ const UserEditForm = ({ user }: { user: IUserInput & { id: string } }) => {
                 <FormLabel>Name</FormLabel>
                 <FormControl>
                   <Input placeholder='Enter user name' {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name='email'
-            render={({ field }) => (
-              <FormItem className='w-full'>
-                <FormLabel>Email</FormLabel>
-                <FormControl>
-                  <Input placeholder='Enter user email' {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>

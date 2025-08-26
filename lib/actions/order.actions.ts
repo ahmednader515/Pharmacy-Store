@@ -431,10 +431,12 @@ export async function getOrderById(orderId: string) {
   
   if (connection.isMock) {
     console.log('📝 Mock mode: returning mock order by id')
-    // Find mock order by exact ID match
-    const mockOrder = data.orders.find(order => order.id === orderId)
-    if (mockOrder) {
-      return JSON.parse(JSON.stringify(mockOrder))
+    // Find mock order by index (orderId is treated as index in mock mode)
+    const orderIndex = parseInt(orderId) - 1
+    if (orderIndex >= 0 && orderIndex < data.orders.length) {
+      const mockOrder = data.orders[orderIndex]
+      // Add an id property to match the expected structure
+      return JSON.parse(JSON.stringify({ ...mockOrder, id: orderId }))
     }
     return null
   }

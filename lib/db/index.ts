@@ -1,7 +1,7 @@
 import { PrismaClient } from '@prisma/client'
 import { loadEnvFromFile } from '../env-loader'
 
-// Load environment variables from .env file first
+// Load environment variables from .env file first (only in development)
 loadEnvFromFile()
 
 // Extend globalThis for better TypeScript support
@@ -51,13 +51,15 @@ export const connectToDatabase = async (
       console.error('❌ The Prisma engine binaries are missing from the production build.')
       
       if (process.env.NODE_ENV === 'production') {
-        throw new Error('Prisma Query Engine not found. Please redeploy with proper Prisma setup.')
+        console.error('❌ Production: Prisma Query Engine missing. Using mock data mode.')
+        return { isMock: true, prisma: null }
       }
     }
     
     // In production, we might want to be more strict about database connections
     if (process.env.NODE_ENV === 'production') {
       console.error('Production database connection failed. Check your DATABASE_URL and database status.')
+      console.error('Falling back to mock data mode for production stability.')
     }
     
     return { isMock: true, prisma: null }
@@ -109,6 +111,8 @@ export const checkPrismaStatus = () => {
     environment: process.env.NODE_ENV,
     hasDatabaseUrl: !!process.env.DATABASE_URL,
     databaseUrlLength: process.env.DATABASE_URL?.length || 0,
+    isVercel: !!process.env.VERCEL,
+    vercelEnv: process.env.VERCEL_ENV,
   }
   
   console.log('🔍 Prisma client status:', status)

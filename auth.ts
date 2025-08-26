@@ -4,7 +4,7 @@ import CredentialsProvider from 'next-auth/providers/credentials'
 import { connectToDatabase } from './lib/db'
 import { prisma } from './lib/prisma'
 import data from './lib/data'
-import { ShippingAddress } from './types'
+import { UserAddress } from './lib/validator'
 import { loadEnvFromFile } from './lib/env-loader'
 
 // Load environment variables from .env file first
@@ -18,14 +18,14 @@ declare module 'next-auth' {
     user: {
       role: string
       phone: string
-      addresses?: ShippingAddress[]
+      addresses?: UserAddress[]
     } & DefaultSession['user']
   }
   
   interface User {
     phone: string
     role: string
-    addresses?: ShippingAddress[]
+    addresses?: UserAddress[]
   }
 }
 

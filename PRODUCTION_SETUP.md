@@ -44,13 +44,18 @@ The most common cause of server component errors is database connection failures
 
 ## 3. Vercel Configuration
 
-Add these build settings in your Vercel dashboard:
+The project now includes optimized Vercel configuration:
 
 ```json
 {
-  "buildCommand": "npm run build",
+  "buildCommand": "npm run vercel-build",
   "installCommand": "npm install",
-  "framework": "nextjs"
+  "framework": "nextjs",
+  "functions": {
+    "app/api/**/*.ts": {
+      "maxDuration": 30
+    }
+  }
 }
 ```
 
@@ -60,28 +65,48 @@ The app now includes robust error handling:
 - Database connection failures won't crash the app
 - Fallback to mock data when database is unavailable
 - Graceful error boundaries for unexpected issues
+- Production environment detection and optimization
 
 ## 5. Troubleshooting Steps
 
-1. **Check Vercel logs** for specific error messages
-2. **Verify environment variables** are set correctly
-3. **Test database connection** if using PostgreSQL
-4. **Check build logs** for any compilation errors
-5. **Monitor function execution** in Vercel dashboard
+1. **Run validation script**: `npm run validate:prod`
+2. **Check Vercel logs** for specific error messages
+3. **Verify environment variables** are set correctly
+4. **Test database connection** if using PostgreSQL
+5. **Check build logs** for any compilation errors
+6. **Monitor function execution** in Vercel dashboard
 
 ## 6. Common Issues and Solutions
 
 ### Issue: "Server Components render" error
-**Solution**: Check database connection and environment variables
+**Solution**: 
+- Check database connection and environment variables
+- Run `npm run validate:prod` to check environment
+- Verify Prisma client generation
 
 ### Issue: Build succeeds but runtime fails
-**Solution**: Verify all required environment variables are set
+**Solution**: 
+- Verify all required environment variables are set
+- Check database accessibility
+- Review function execution logs
 
 ### Issue: Database connection timeout
-**Solution**: Check database accessibility and connection pool settings
+**Solution**: 
+- Check database accessibility and connection pool settings
+- Verify firewall rules allow Vercel's IP ranges
+- Test connection with a simple query
 
 ### Issue: Authentication errors
-**Solution**: Ensure NEXTAUTH_SECRET and NEXTAUTH_URL are set correctly
+**Solution**: 
+- Ensure NEXTAUTH_SECRET and NEXTAUTH_URL are set correctly
+- Verify OAuth provider credentials
+- Check callback URLs in OAuth provider settings
+
+### Issue: Prisma Query Engine not found
+**Solution**: 
+- Ensure `prisma generate` runs during build
+- Check Vercel build command includes Prisma generation
+- Verify Prisma client is in node_modules
 
 ## 7. Monitoring and Debugging
 
@@ -90,6 +115,7 @@ The app now includes:
 - Fallback UI for errors
 - Database connection status monitoring
 - Graceful degradation when services fail
+- Production environment validation script
 
 ## 8. Performance Optimization
 
@@ -97,6 +123,7 @@ The app now includes:
 - Mock data fallback prevents crashes
 - Error boundaries catch and handle issues gracefully
 - Connection pooling for database efficiency
+- Production-optimized Next.js configuration
 
 ## 9. Security Considerations
 
@@ -104,12 +131,39 @@ The app now includes:
 - Database connections are tested before use
 - Error messages don't leak sensitive information in production
 - Authentication secrets are properly validated
+- Production headers are configured for security
 
-## 10. Support
+## 10. Deployment Checklist
+
+Use the comprehensive deployment checklist in `PRODUCTION_DEPLOYMENT_CHECKLIST.md`:
+
+```bash
+# Pre-deployment validation
+npm run validate:prod
+
+# Test production build locally
+npm run build:prod
+
+# Deploy to Vercel
+vercel --prod
+```
+
+## 11. Support
 
 If issues persist:
-1. Check Vercel function logs
-2. Verify all environment variables
-3. Test database connectivity
-4. Review build and deployment logs
-5. Contact support with specific error details
+1. Run `npm run validate:prod` to check environment
+2. Check Vercel function logs
+3. Verify all environment variables
+4. Test database connectivity
+5. Review build and deployment logs
+6. Contact support with specific error details
+
+## 12. Recent Improvements
+
+The project has been updated with:
+- Enhanced environment variable loading for production
+- Improved database connection error handling
+- Production-optimized Next.js configuration
+- Comprehensive production validation scripts
+- Better Vercel deployment configuration
+- Enhanced error logging and debugging

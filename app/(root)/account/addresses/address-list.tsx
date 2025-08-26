@@ -6,13 +6,13 @@ import { Button } from '@/components/ui/button'
 import { MapPin, Edit, Trash2, Star, Plus } from 'lucide-react'
 import Link from 'next/link'
 import { useSession } from 'next-auth/react'
-import { ShippingAddress } from '@/types'
+import { UserAddress } from '@/lib/validator'
 import { useToast } from '@/hooks/use-toast'
 import { deleteAddress, setDefaultAddress } from '@/lib/actions/address.actions'
 
 export default function AddressList() {
   const { data: session, update } = useSession()
-  const [addresses, setAddresses] = useState<ShippingAddress[]>([])
+  const [addresses, setAddresses] = useState<UserAddress[]>([])
   const [loading, setLoading] = useState(true)
   const { toast } = useToast()
 

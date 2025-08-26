@@ -170,7 +170,7 @@ export async function getReviews({
       comment: review.comment,
       isVerifiedPurchase: review.isVerifiedPurchase,
       createdAt: review.createdAt.toISOString(),
-      user: {
+      userDetails: {
         name: review.user.name
       }
     }))
