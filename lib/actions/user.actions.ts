@@ -15,20 +15,38 @@ import data from '../data'
 export async function registerUser(userSignUp: IUserSignUp) {
   try {
     const connection = await connectToDatabase()
+    
+    // Log connection details for debugging
+    console.log('🔌 Database connection details:', {
+      isMock: connection.isMock,
+      hasPrisma: !!connection.prisma,
+      environment: process.env.NODE_ENV,
+      hasDatabaseUrl: !!process.env.DATABASE_URL
+    })
+    
+    if (connection.isMock) {
+      // In production, this should not happen if DATABASE_URL is set correctly
+      if (process.env.NODE_ENV === 'production') {
+        console.error('❌ Production mode is using mock data. Check DATABASE_URL configuration.')
+        return { 
+          success: false, 
+          error: 'Database connection failed. Please check server configuration.' 
+        }
+      }
+      return { success: false, error: 'User registration is not available in demo mode' }
+    }
+
+    if (!connection.prisma) {
+      console.error('❌ No Prisma client available')
+      return { success: false, error: 'Database connection failed' }
+    }
+
     const user = await UserSignUpSchema.parseAsync({
       name: userSignUp.name,
       phone: userSignUp.phone,
       password: userSignUp.password,
       confirmPassword: userSignUp.confirmPassword,
     })
-
-    if (connection.isMock) {
-      return { success: false, error: 'User registration is not available in demo mode' }
-    }
-
-    if (!connection.prisma) {
-      return { success: false, error: 'Database connection failed' }
-    }
 
     // Check if user already exists
     const existingUser = await connection.prisma.user.findUnique({
@@ -49,8 +67,10 @@ export async function registerUser(userSignUp: IUserSignUp) {
     })
     return { success: true, message: 'User created successfully' }
   } catch (error) {
+    console.error('❌ Error in registerUser:', error)
+    
     // Handle specific validation errors
-    if (error instanceof Error) {
+    if (error.message) {
       if (error.message.includes('validation')) {
         return { success: false, error: 'Please check your input and ensure all fields are filled correctly.' }
       }
@@ -59,6 +79,9 @@ export async function registerUser(userSignUp: IUserSignUp) {
       }
       if (error.message.includes('database')) {
         return { success: false, error: 'Database connection error. Please try again later.' }
+      }
+      if (error.message.includes('DATABASE_URL is required')) {
+        return { success: false, error: 'Server configuration error. Please contact support.' }
       }
     }
     

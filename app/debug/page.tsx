@@ -1,132 +1,95 @@
-import {
-  getProductsForCard,
-  getProductsByTag,
-  getAllCategories,
-} from '@/lib/actions/product.actions'
-import data from '@/lib/data'
-import Link from 'next/link'
+import { connectToDatabase, checkPrismaStatus } from '@/lib/db'
 
 export default async function DebugPage() {
-  console.log('🔍 Debug page loaded')
-  
-  // Test all the data fetching functions
-  const categories = await getAllCategories()
-  const bestSellers = await getProductsByTag({ tag: 'best-seller' })
-  const featured = await getProductsForCard({ tag: 'featured' })
-  const painRelief = await getProductsByTag({ tag: 'pain-relief' })
-  
-  // Get all available tags from mock data
-  const allTags = new Set<string>()
-  data.products.forEach(product => {
-    if (product.tags) {
-      product.tags.forEach(tag => allTags.add(tag))
-    }
-  })
+  const connection = await connectToDatabase()
+  const prismaStatus = checkPrismaStatus()
   
   return (
-    <div className="p-8 max-w-4xl mx-auto">
-      <h1 className="text-3xl font-bold mb-8">Debug Information</h1>
+    <div className="container mx-auto p-8">
+      <h1 className="text-3xl font-bold mb-6">Debug Information</h1>
       
-      <div className="space-y-8">
-        {/* Environment Info */}
-        <div className="bg-gray-100 p-4 rounded">
-          <h2 className="text-xl font-semibold mb-2">Environment Variables</h2>
-          <p><strong>NODE_ENV:</strong> {process.env.NODE_ENV}</p>
-          <p><strong>DATABASE_URL exists:</strong> {process.env.DATABASE_URL ? 'Yes' : 'No'}</p>
-          <p><strong>NEXTAUTH_SECRET exists:</strong> {process.env.NEXTAUTH_SECRET ? 'Yes' : 'No'}</p>
-          <p><strong>NEXTAUTH_URL:</strong> {process.env.NEXTAUTH_URL || 'Not set'}</p>
-          
-          {/* Show DATABASE_URL format if it exists */}
-          {process.env.DATABASE_URL && (
-            <div className="mt-2 p-2 bg-yellow-100 rounded">
-              <p><strong>DATABASE_URL format:</strong></p>
-              <p className="text-sm font-mono break-all">
-                {process.env.DATABASE_URL.startsWith('postgresql://') ? '✅ PostgreSQL format' : '❌ Not PostgreSQL format'}
-              </p>
-              <p className="text-xs text-gray-600 mt-1">
-                {process.env.DATABASE_URL.substring(0, 50)}...
-              </p>
-            </div>
-          )}
-        </div>
-        
-        {/* Available Tags */}
-        <div className="bg-blue-100 p-4 rounded">
-          <h2 className="text-xl font-semibold mb-2">Available Tags in Mock</h2>
-          <div className="flex flex-wrap gap-2">
-            {Array.from(allTags).map(tag => (
-              <span key={tag} className="bg-blue-200 px-2 py-1 rounded text-sm">
-                {tag}
-              </span>
-            ))}
+      <div className="grid gap-6">
+        <div className="bg-white p-6 rounded-lg shadow">
+          <h2 className="text-xl font-semibold mb-4">Environment Variables</h2>
+          <div className="space-y-2">
+            <div><strong>NODE_ENV:</strong> {process.env.NODE_ENV}</div>
+            <div><strong>VERCEL_ENV:</strong> {process.env.VERCEL_ENV || 'Not set'}</div>
+            <div><strong>VERCEL_URL:</strong> {process.env.VERCEL_URL || 'Not set'}</div>
+            <div><strong>DATABASE_URL exists:</strong> {process.env.DATABASE_URL ? 'Yes' : 'No'}</div>
+            <div><strong>DATABASE_URL length:</strong> {process.env.DATABASE_URL?.length || 0}</div>
+            <div><strong>NEXTAUTH_SECRET exists:</strong> {process.env.NEXTAUTH_SECRET ? 'Yes' : 'No'}</div>
+            <div><strong>NEXTAUTH_URL:</strong> {process.env.NEXTAUTH_URL || 'Not set'}</div>
           </div>
         </div>
         
-        {/* Categories */}
-        <div className="bg-green-100 p-4 rounded">
-          <h2 className="text-xl font-semibold mb-2">Categories</h2>
-          <p><strong>Count:</strong> {categories.length}</p>
-          <div className="flex flex-wrap gap-2 mt-2">
-            {categories.map(category => (
-              <span key={category} className="bg-green-200 px-2 py-1 rounded text-sm">
-                {category}
-              </span>
-            ))}
+        <div className="bg-white p-6 rounded-lg shadow">
+          <h2 className="text-xl font-semibold mb-4">Database Connection</h2>
+          <div className="space-y-2">
+            <div><strong>Connection Mode:</strong> {connection.isMock ? 'Mock' : 'Real Database'}</div>
+            <div><strong>Prisma Client:</strong> {connection.prisma ? 'Available' : 'Not Available'}</div>
+            <div><strong>Mock Data Fallback:</strong> {connection.isMock ? 'Active' : 'Inactive'}</div>
+            <div><strong>Connection Status:</strong> {connection.isMock ? '⚠️ Using Mock Data' : '✅ Connected to Database'}</div>
           </div>
         </div>
         
-        {/* Best Sellers */}
-        <div className="bg-yellow-100 p-4 rounded">
-          <h2 className="text-xl font-semibold mb-2">Best Sellers (best-seller tag)</h2>
-          <p><strong>Count:</strong> {bestSellers.length}</p>
-          <div className="space-y-2 mt-2">
-            {bestSellers.map((product: any, index: number) => (
-              <div key={index} className="bg-yellow-200 p-2 rounded">
-                <p><strong>Name:</strong> {product.name}</p>
-                <p><strong>Tags:</strong> {product.tags?.join(', ')}</p>
+        <div className="bg-white p-6 rounded-lg shadow">
+          <h2 className="text-xl font-semibold mb-4">Prisma Client Status</h2>
+          <div className="space-y-2">
+            <div><strong>Has Prisma Client:</strong> {prismaStatus.hasPrismaClient ? '✅ Yes' : '❌ No'}</div>
+            <div><strong>Client Type:</strong> {prismaStatus.prismaClientType}</div>
+            <div><strong>Has $queryRaw:</strong> {prismaStatus.hasQueryRaw ? '✅ Yes' : '❌ No'}</div>
+            <div><strong>Has $connect:</strong> {prismaStatus.hasConnect ? '✅ Yes' : '❌ No'}</div>
+            <div><strong>Has $disconnect:</strong> {prismaStatus.hasDisconnect ? '✅ Yes' : '❌ No'}</div>
+          </div>
+        </div>
+        
+        <div className="bg-white p-6 rounded-lg shadow">
+          <h2 className="text-xl font-semibold mb-4">System Information</h2>
+          <div className="space-y-2">
+            <div><strong>Platform:</strong> {process.platform}</div>
+            <div><strong>Architecture:</strong> {process.arch}</div>
+            <div><strong>Node Version:</strong> {process.version}</div>
+            <div><strong>Current Working Directory:</strong> {process.cwd()}</div>
+          </div>
+        </div>
+        
+        <div className="bg-white p-6 rounded-lg shadow">
+          <h2 className="text-xl font-semibold mb-4">Troubleshooting</h2>
+          <div className="space-y-4">
+            {connection.isMock && process.env.NODE_ENV === 'production' && (
+              <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
+                <strong>⚠️ Production Issue Detected:</strong>
+                <ul className="mt-2 list-disc list-inside">
+                  <li>Your app is running in production mode but using mock data</li>
+                  <li>This means the DATABASE_URL environment variable is not set or invalid</li>
+                  <li>Check your Vercel environment variables configuration</li>
+                  <li>Ensure DATABASE_URL points to a valid PostgreSQL database</li>
+                </ul>
               </div>
-            ))}
-          </div>
-        </div>
-        
-        {/* Featured Products */}
-        <div className="bg-purple-100 p-4 rounded">
-          <h2 className="text-xl font-semibold mb-2">Featured Products (featured tag)</h2>
-          <p><strong>Count:</strong> {featured.length}</p>
-          <div className="space-y-2 mt-2">
-            {featured.map((product: any, index: number) => (
-              <div key={index} className="bg-purple-200 p-2 rounded">
-                <p><strong>Name:</strong> {product.name}</p>
-                <p><strong>Tags:</strong> {product.tags?.join(', ')}</p>
+            )}
+            
+            {!process.env.DATABASE_URL && (
+              <div className="bg-yellow-100 border border-yellow-400 text-yellow-700 px-4 py-3 rounded">
+                <strong>⚠️ Missing DATABASE_URL:</strong>
+                <ul className="mt-2 list-disc list-inside">
+                  <li>DATABASE_URL environment variable is not set</li>
+                  <li>In production, this will cause the app to fail</li>
+                  <li>In development, the app will use mock data</li>
+                </ul>
               </div>
-            ))}
-          </div>
-        </div>
-        
-        {/* Pain Relief Products */}
-        <div className="bg-red-100 p-4 rounded">
-          <h2 className="text-xl font-semibold mb-2">تسكين الآلام Products (pain-relief tag)</h2>
-          <p><strong>Count:</strong> {painRelief.length}</p>
-          <div className="space-y-2 mt-2">
-            {painRelief.map((product: any, index: number) => (
-              <div key={index} className="bg-red-200 p-2 rounded">
-                <p><strong>Name:</strong> {product.name}</p>
-                <p><strong>Tags:</strong> {product.tags?.join(', ')}</p>
+            )}
+            
+            {process.env.DATABASE_URL && !connection.isMock && (
+              <div className="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded">
+                <strong>✅ Database Connection Successful:</strong>
+                <ul className="mt-2 list-disc list-inside">
+                  <li>Your app is connected to a real database</li>
+                  <li>All features should work normally</li>
+                  <li>User registration and other functions are available</li>
+                </ul>
               </div>
-            ))}
+            )}
           </div>
-        </div>
-        
-        {/* Raw Mock Data */}
-        <div className="bg-gray-100 p-4 rounded">
-          <h2 className="text-xl font-semibold mb-2">Raw Mock Data Sample</h2>
-          <p><strong>Total Products:</strong> {data.products.length}</p>
-          <details className="mt-2">
-            <summary className="cursor-pointer font-semibold">Show first 3 products</summary>
-            <pre className="mt-2 text-xs bg-white p-2 rounded overflow-auto">
-              {JSON.stringify(data.products.slice(0, 3), null, 2)}
-            </pre>
-          </details>
         </div>
       </div>
     </div>

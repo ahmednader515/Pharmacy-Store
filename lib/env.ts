@@ -40,7 +40,10 @@ export function validateEnv() {
     'NEXTAUTH_URL',
   ];
 
-
+  // In production, DATABASE_URL is also required
+  if (process.env.NODE_ENV === 'production') {
+    requiredVars.push('DATABASE_URL');
+  }
 
   const missingVars = requiredVars.filter(varName => !process.env[varName]);
   

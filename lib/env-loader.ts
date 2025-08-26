@@ -11,6 +11,7 @@ export function loadEnvFromFile() {
     const envContent = readFileSync(envPath, 'utf-8')
     
     console.log('🔧 Loading environment variables from .env file...')
+    console.log('📁 Environment file path:', envPath)
     
     // Parse .env file content
     const envVars: Record<string, string> = {}
@@ -44,10 +45,37 @@ export function loadEnvFromFile() {
     })
     
     console.log(`📋 Loaded ${Object.keys(envVars).length} environment variables from .env file`)
+    
+    // Check for critical environment variables
+    const criticalVars = ['DATABASE_URL', 'NEXTAUTH_SECRET', 'NEXTAUTH_URL']
+    const missingVars = criticalVars.filter(key => !process.env[key])
+    
+    if (missingVars.length > 0) {
+      console.warn(`⚠️  Missing critical environment variables: ${missingVars.join(', ')}`)
+    } else {
+      console.log('✅ All critical environment variables are present')
+    }
+    
     return envVars
     
   } catch (error) {
     console.warn('⚠️  Could not load .env file:', error)
+    
+    // In production, check if environment variables are set via other means
+    if (process.env.NODE_ENV === 'production') {
+      console.log('🔍 Production mode: checking for environment variables from deployment platform...')
+      
+      const criticalVars = ['DATABASE_URL', 'NEXTAUTH_SECRET', 'NEXTAUTH_URL']
+      const missingVars = criticalVars.filter(key => !process.env[key])
+      
+      if (missingVars.length > 0) {
+        console.error(`❌ Missing critical environment variables in production: ${missingVars.join(', ')}`)
+        console.error('Please check your Vercel environment variables configuration')
+      } else {
+        console.log('✅ All critical environment variables are present in production')
+      }
+    }
+    
     return {}
   }
 }
@@ -64,4 +92,17 @@ export function getEnv(key: string, fallback?: string): string | undefined {
  */
 export function hasEnv(key: string): boolean {
   return !!process.env[key]
+}
+
+/**
+ * Validate critical environment variables
+ */
+export function validateCriticalEnvVars(): { isValid: boolean; missing: string[] } {
+  const criticalVars = ['DATABASE_URL', 'NEXTAUTH_SECRET', 'NEXTAUTH_URL']
+  const missingVars = criticalVars.filter(key => !process.env[key])
+  
+  return {
+    isValid: missingVars.length === 0,
+    missing: missingVars
+  }
 }
