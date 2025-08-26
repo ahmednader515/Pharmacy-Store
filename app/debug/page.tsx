@@ -52,7 +52,7 @@ export default async function DebugPage() {
         
         {/* Available Tags */}
         <div className="bg-blue-100 p-4 rounded">
-          <h2 className="text-xl font-semibold mb-2">Available Tags in Mock Data</h2>
+          <h2 className="text-xl font-semibold mb-2">Available Tags in Mock</h2>
           <div className="flex flex-wrap gap-2">
             {Array.from(allTags).map(tag => (
               <span key={tag} className="bg-blue-200 px-2 py-1 rounded text-sm">
