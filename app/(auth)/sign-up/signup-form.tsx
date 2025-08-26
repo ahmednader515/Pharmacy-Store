@@ -95,10 +95,10 @@ export default function SignUpForm() {
         password: data.password,
       })
       
-      if (signInResult?.error) {
+      if (!signInResult?.success) {
         toast({
           title: 'تم إنشاء الحساب',
-          description: 'تم إنشاء الحساب بنجاح، لكن فشل تسجيل الدخول التلقائي. يرجى تسجيل الدخول يدوياً.',
+          description: 'تم إنشاء حسابك بنجاح، لكن فشل تسجيل الدخول التلقائي. يرجى تسجيل الدخول يدوياً.',
           variant: 'default',
         })
         // Redirect to sign in page

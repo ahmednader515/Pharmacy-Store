@@ -27,7 +27,34 @@ export async function registerUser(userSignUp: IUserSignUp) {
     // TEMPORARY: Allow user registration even in mock mode for testing
     if (connection.isMock) {
       console.log('⚠️ Mock mode detected, but allowing user registration for testing')
-      // In mock mode, we'll simulate user creation
+      
+      // Check if user already exists in mock data
+      const existingMockUser = data.users.find(u => u.phone === userSignUp.phone)
+      if (existingMockUser) {
+        return { success: false, error: 'An account with this phone number already exists. Please sign in instead.' }
+      }
+      
+      // Add user to mock data
+      const newMockUser = {
+        name: userSignUp.name,
+        phone: userSignUp.phone,
+        password: await bcrypt.hash(userSignUp.password, 5),
+        role: 'User',
+        address: {
+          fullName: userSignUp.name,
+          street: '',
+          city: '',
+          province: '',
+          postalCode: '',
+          country: '',
+          phone: userSignUp.phone,
+        },
+        paymentMethod: 'دفع عند الاستلام',
+      }
+      
+      data.users.push(newMockUser)
+      console.log('✅ User added to mock data:', newMockUser.name)
+      
       return { success: true, message: 'User created successfully (mock mode)' }
     }
 
