@@ -124,7 +124,7 @@ export default function CredentialsSignInForm() {
       // Successfully signed in
       toast({
         title: 'تم تسجيل الدخول بنجاح!',
-        description: 'أهلاً وسهلاً بك! جاري توجيهك...',
+        description: 'أهلاً وسهلاً بك! جاري توجيهك..',
         variant: 'default',
       })
       
