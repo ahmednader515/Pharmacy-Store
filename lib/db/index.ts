@@ -1,6 +1,5 @@
 import { PrismaClient } from '@prisma/client'
 import { loadEnvFromFile } from '../env-loader'
-import { testProductionPrisma } from './production-prisma'
 
 // Load environment variables from .env file first
 loadEnvFromFile()
@@ -37,19 +36,6 @@ export const connectToDatabase = async (
   try {
     console.log('🔍 Testing database connection...')
     console.log('🔍 DATABASE_URL format:', DATABASE_URL.startsWith('postgresql://') ? 'PostgreSQL' : 'Other')
-    
-    // In production, try the production Prisma client first
-    if (process.env.NODE_ENV === 'production') {
-      console.log('🏭 Production mode: testing production Prisma client...')
-      const productionTest = await testProductionPrisma()
-      
-      if (productionTest.success) {
-        console.log('✅ Production Prisma client working, using it')
-        return { prisma: productionTest.client, isMock: false }
-      } else {
-        console.log('⚠️ Production Prisma client failed, falling back to standard client')
-      }
-    }
     
     // Test the connection by running a simple query
     await prisma.$queryRaw`SELECT 1`
