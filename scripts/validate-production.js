@@ -2,36 +2,17 @@
 
 /**
  * Production Environment Validation Script
- * Run this script to validate your production environment variables
+ * This script validates that all required environment variables are set
+ * for production deployment on Vercel.
  */
 
-const fs = require('fs');
-const path = require('path');
-
-console.log('🔍 Validating production environment...\n');
-
-// Check if running in production
-const isProduction = process.env.NODE_ENV === 'production';
-console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
-console.log(`Is Production: ${isProduction}`);
-
-// Check for Vercel-specific environment variables
-const vercelVars = {
-  VERCEL: process.env.VERCEL,
-  VERCEL_ENV: process.env.VERCEL_ENV,
-  VERCEL_URL: process.env.VERCEL_URL,
-};
-
-console.log('\n📋 Vercel Environment Variables:');
-Object.entries(vercelVars).forEach(([key, value]) => {
-  console.log(`  ${key}: ${value || 'NOT SET'}`);
-});
-
-// Check critical environment variables
-const criticalVars = [
-  'NEXTAUTH_SECRET',
-  'NEXTAUTH_URL',
+const requiredEnvVars = [
   'DATABASE_URL',
+  'NEXTAUTH_SECRET',
+  'NEXTAUTH_URL'
+];
+
+const optionalEnvVars = [
   'GOOGLE_CLIENT_ID',
   'GOOGLE_CLIENT_SECRET',
   'UPLOADTHING_SECRET',
@@ -39,82 +20,67 @@ const criticalVars = [
   'RESEND_API_KEY'
 ];
 
-console.log('\n🔑 Critical Environment Variables:');
-const missingVars = [];
-
-criticalVars.forEach(varName => {
-  const value = process.env[varName];
-  const status = value ? '✅ SET' : '❌ MISSING';
-  const preview = value ? `${value.substring(0, 20)}...` : 'NOT SET';
+function validateEnvironment() {
+  console.log('🔍 Validating production environment...');
   
-  console.log(`  ${varName}: ${status} - ${preview}`);
+  const missing = [];
+  const warnings = [];
   
-  if (!value) {
-    missingVars.push(varName);
-  }
-});
-
-// Check package.json scripts
-console.log('\n📦 Package.json Scripts:');
-try {
-  const packageJson = JSON.parse(fs.readFileSync('package.json', 'utf8'));
-  const scripts = packageJson.scripts || {};
-  
-  Object.entries(scripts).forEach(([name, script]) => {
-    console.log(`  ${name}: ${script}`);
+  // Check required environment variables
+  requiredEnvVars.forEach(envVar => {
+    if (!process.env[envVar]) {
+      missing.push(envVar);
+    } else {
+      console.log(`✅ ${envVar}: Set`);
+    }
   });
-} catch (error) {
-  console.log('  ❌ Could not read package.json');
-}
-
-// Check Next.js configuration
-console.log('\n⚙️  Next.js Configuration:');
-try {
-  const nextConfig = require('../next.config.js');
-  console.log('  ✅ next.config.js loaded successfully');
   
-  if (nextConfig.experimental) {
-    console.log('  Experimental features:', Object.keys(nextConfig.experimental));
-  }
-} catch (error) {
-  console.log('  ❌ Could not load next.config.js:', error.message);
-}
-
-// Check Prisma setup
-console.log('\n🗄️  Prisma Setup:');
-try {
-  const prismaSchema = fs.existsSync('prisma/schema.prisma');
-  const prismaClient = fs.existsSync('node_modules/.prisma');
-  
-  console.log(`  Schema file: ${prismaSchema ? '✅ EXISTS' : '❌ MISSING'}`);
-  console.log(`  Generated client: ${prismaClient ? '✅ EXISTS' : '❌ MISSING'}`);
-  
-  if (prismaClient) {
-    const clientFiles = fs.readdirSync('node_modules/.prisma');
-    console.log(`  Client files: ${clientFiles.join(', ')}`);
-  }
-} catch (error) {
-  console.log('  ❌ Could not check Prisma setup:', error.message);
-}
-
-// Summary
-console.log('\n📊 Summary:');
-console.log(`  Total critical variables: ${criticalVars.length}`);
-console.log(`  Missing variables: ${missingVars.length}`);
-console.log(`  Environment: ${isProduction ? 'Production' : 'Development'}`);
-
-if (missingVars.length > 0) {
-  console.log('\n⚠️  Missing critical environment variables:');
-  missingVars.forEach(varName => {
-    console.log(`  - ${varName}`);
+  // Check optional environment variables
+  optionalEnvVars.forEach(envVar => {
+    if (!process.env[envVar]) {
+      warnings.push(envVar);
+    } else {
+      console.log(`✅ ${envVar}: Set`);
+    }
   });
-  console.log('\n💡 Make sure to set these variables in your Vercel dashboard!');
-} else {
-  console.log('\n✅ All critical environment variables are set!');
+  
+  // Report results
+  if (missing.length > 0) {
+    console.error('\n❌ Missing required environment variables:');
+    missing.forEach(envVar => {
+      console.error(`   - ${envVar}`);
+    });
+    console.error('\nPlease set these environment variables in your Vercel dashboard.');
+    process.exit(1);
+  }
+  
+  if (warnings.length > 0) {
+    console.log('\n⚠️  Optional environment variables not set:');
+    warnings.forEach(envVar => {
+      console.log(`   - ${envVar}`);
+    });
+    console.log('\nThese are optional but recommended for full functionality.');
+  }
+  
+  // Validate DATABASE_URL format
+  if (process.env.DATABASE_URL) {
+    const dbUrl = process.env.DATABASE_URL;
+    if (!dbUrl.startsWith('postgresql://')) {
+      console.warn('⚠️  DATABASE_URL should start with "postgresql://"');
+    }
+  }
+  
+  // Validate NEXTAUTH_URL format
+  if (process.env.NEXTAUTH_URL) {
+    const authUrl = process.env.NEXTAUTH_URL;
+    if (!authUrl.startsWith('https://')) {
+      console.warn('⚠️  NEXTAUTH_URL should use HTTPS in production');
+    }
+  }
+  
+  console.log('\n✅ Production environment validation passed!');
+  console.log('🚀 Ready for deployment');
 }
 
-if (isProduction) {
-  console.log('\n🚀 Production environment validation complete!');
-} else {
-  console.log('\n🔧 Development environment validation complete!');
-}
+// Run validation
+validateEnvironment();

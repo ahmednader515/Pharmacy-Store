@@ -35,23 +35,19 @@ pids
 *.seed
 *.pid.lock
 
-# Coverage directory used by tools like istanbul
+# Coverage directory
 coverage/
 
 # Temporary folders
 tmp/
 temp/
 
-# Lessons and documentation
-lessons/
-*.md
-!README.md
-
 # Development files
 temp_secret.txt
 MOCK_DATA_FIXES.md
 LOADING_COMPONENTS_README.md
 PRODUCTION_SETUP.md
+PRODUCTION_DEPLOYMENT_CHECKLIST.md
 
 # Git
 .git/
@@ -64,3 +60,6 @@ prisma/seed-prisma.ts
 # Scripts
 vercel-build.sh
 scripts/
+
+# Lessons
+lessons/

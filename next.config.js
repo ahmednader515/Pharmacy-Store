@@ -28,16 +28,9 @@ const nextConfig = {
   // Performance optimizations
   experimental: {
     optimizePackageImports: ['@prisma/client'],
-    // Enable server actions (correct format)
-    serverActions: {
-      allowedOrigins: ['localhost:3000', 'localhost:3001'],
-    },
   },
   
-  // Reduce bundle size and improve loading
-  compiler: {
-    removeConsole: false, // Keep console logs for debugging in production
-  },
+
   
   // Enable compression
   compress: true,
@@ -69,12 +62,7 @@ const nextConfig = {
   },
   
   // Exclude [locale] directory from build
-  webpack: (config, { buildId, dev, isServer, defaultLoaders, webpack }) => {
-    config.resolve.alias = {
-      ...config.resolve.alias,
-      'app/[locale]': false,
-    }
-    
+  webpack: (config, { dev, isServer }) => {
     // Add error handling for production builds
     if (!dev && isServer) {
       config.optimization = {
@@ -86,18 +74,7 @@ const nextConfig = {
     return config
   },
   
-  // Environment-specific settings
-  env: {
-    CUSTOM_KEY: process.env.NODE_ENV === 'production' ? 'production' : 'development',
-  },
-  
-  // Handle runtime errors gracefully
-  onDemandEntries: {
-    // Period (in ms) where the server will keep pages in the buffer
-    maxInactiveAge: 25 * 1000,
-    // Number of pages that should be kept simultaneously without being disposed
-    pagesBufferLength: 2,
-  },
+
 }
 
 module.exports = nextConfig

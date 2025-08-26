@@ -1,25 +1,14 @@
 {
+  "framework": "nextjs",
   "buildCommand": "npm run vercel-build",
   "installCommand": "npm install",
-  "framework": "nextjs",
   "functions": {
     "app/api/**/*.ts": {
       "maxDuration": 30
     }
   },
+  "regions": ["iad1"],
   "env": {
     "NODE_ENV": "production"
-  },
-  "build": {
-    "env": {
-      "NODE_ENV": "production"
-    }
-  },
-  "regions": ["iad1"],
-  "builds": [
-    {
-      "src": "package.json",
-      "use": "@vercel/next"
-    }
-  ]
+  }
 }
