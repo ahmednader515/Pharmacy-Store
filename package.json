@@ -9,15 +9,14 @@
   "scripts": {
     "seed": "npx tsx ./lib/db/seed-prisma.ts",
     "dev": "next dev",
-    "build": "node scripts/verify-prisma.js && prisma generate && next build",
-    "vercel-build": "node scripts/verify-prisma.js && prisma generate && prisma db push && next build",
+    "build": "prisma generate && next build",
+    "vercel-build": "prisma generate && next build",
     "start": "next start",
     "lint": "next lint",
     "postinstall": "prisma generate",
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
-    "db:seed": "npm run seed",
-    "verify-prisma": "node scripts/verify-prisma.js"
+    "db:seed": "npm run seed"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.1",

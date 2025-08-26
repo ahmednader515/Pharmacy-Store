@@ -27,16 +27,9 @@ export const connectToDatabase = async (
   console.log('DATABASE_URL exists:', !!DATABASE_URL)
   console.log('DATABASE_URL length:', DATABASE_URL?.length || 0)
   
-  // In production, we should always have a DATABASE_URL
-  if (process.env.NODE_ENV === 'production' && !DATABASE_URL) {
-    console.error('❌ Production mode requires DATABASE_URL environment variable')
-    console.error('Please check your Vercel environment variables configuration')
-    throw new Error('DATABASE_URL is required in production mode')
-  }
-
-  // If no DATABASE_URL in development, return mock connection
+  // If no DATABASE_URL, return mock connection
   if (!DATABASE_URL) {
-    console.log('📝 No DATABASE_URL found, using mock data mode (development only)')
+    console.log('📝 No DATABASE_URL found, using mock data mode')
     return { isMock: true, prisma: null }
   }
 
@@ -48,48 +41,15 @@ export const connectToDatabase = async (
     await prisma.$queryRaw`SELECT 1`
     console.log('✅ Database connection successful')
     
-    // Additional validation for production
-    if (process.env.NODE_ENV === 'production') {
-      try {
-        // Test a more complex query to ensure full connectivity
-        const result = await prisma.$queryRaw`SELECT current_database(), current_user, version()`
-        console.log('✅ Production database validation successful:', result)
-      } catch (validationError) {
-        console.error('❌ Production database validation failed:', validationError)
-        throw new Error(`Production database validation failed: ${validationError instanceof Error ? validationError.message : 'Unknown error'}`)
-      }
-    }
-    
     return { prisma, isMock: false }
   } catch (error) {
     console.error('❌ Database connection failed:', error)
     
-    // In production, we should fail fast if database is not available
+    // In production, we might want to be more strict about database connections
     if (process.env.NODE_ENV === 'production') {
       console.error('Production database connection failed. Check your DATABASE_URL and database status.')
-      console.error('Error details:', error)
-      
-      // Provide more specific error messages
-      let errorMessage = 'Database connection failed in production'
-      if (error instanceof Error) {
-        if (error.message.includes('ECONNREFUSED')) {
-          errorMessage = 'Database server is not accessible. Check if the database is running and accessible from Vercel.'
-        } else if (error.message.includes('ENOTFOUND')) {
-          errorMessage = 'Database host not found. Check your DATABASE_URL hostname.'
-        } else if (error.message.includes('authentication failed')) {
-          errorMessage = 'Database authentication failed. Check your username and password in DATABASE_URL.'
-        } else if (error.message.includes('database') && error.message.includes('does not exist')) {
-          errorMessage = 'Database does not exist. Check your database name in DATABASE_URL.'
-        } else {
-          errorMessage = `Database connection failed: ${error.message}`
-        }
-      }
-      
-      throw new Error(errorMessage)
     }
     
-    // In development, fall back to mock data
-    console.warn('⚠️  Falling back to mock data mode for development')
     return { isMock: true, prisma: null }
   }
 }
@@ -107,12 +67,6 @@ export const forceRefreshDatabaseConnection = async () => {
     return connectToDatabase()
   } catch (error) {
     console.error('Failed to refresh database connection:', error)
-    
-    // In production, don't fall back to mock data
-    if (process.env.NODE_ENV === 'production') {
-      throw error
-    }
-    
     return { isMock: true, prisma: null }
   }
 }

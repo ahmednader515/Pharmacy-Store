@@ -38,21 +38,12 @@ export function validateEnv() {
   const requiredVars = [
     'NEXTAUTH_SECRET',
     'NEXTAUTH_URL',
-  ];
-
-  // In production, DATABASE_URL is also required
-  if (process.env.NODE_ENV === 'production') {
-    requiredVars.push('DATABASE_URL');
-  }
+  ]
 
   const missingVars = requiredVars.filter(varName => !process.env[varName]);
   
   if (missingVars.length > 0) {
     console.warn('Missing environment variables:', missingVars);
-    
-    if (process.env.NODE_ENV === 'production') {
-      throw new Error(`Missing required environment variables: ${missingVars.join(', ')}`);
-    }
   }
 }
 

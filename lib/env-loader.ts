@@ -60,22 +60,6 @@ export function loadEnvFromFile() {
     
   } catch (error) {
     console.warn('⚠️  Could not load .env file:', error)
-    
-    // In production, check if environment variables are set via other means
-    if (process.env.NODE_ENV === 'production') {
-      console.log('🔍 Production mode: checking for environment variables from deployment platform...')
-      
-      const criticalVars = ['DATABASE_URL', 'NEXTAUTH_SECRET', 'NEXTAUTH_URL']
-      const missingVars = criticalVars.filter(key => !process.env[key])
-      
-      if (missingVars.length > 0) {
-        console.error(`❌ Missing critical environment variables in production: ${missingVars.join(', ')}`)
-        console.error('Please check your Vercel environment variables configuration')
-      } else {
-        console.log('✅ All critical environment variables are present in production')
-      }
-    }
-    
     return {}
   }
 }

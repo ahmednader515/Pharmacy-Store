@@ -1,6 +1,5 @@
 generator client {
   provider = "prisma-client-js"
-  // Ensure proper engine binaries are included for production
   binaryTargets = [
     "native",
     "rhel-openssl-3.0.x",

@@ -25,14 +25,6 @@ export async function registerUser(userSignUp: IUserSignUp) {
     })
     
     if (connection.isMock) {
-      // In production, this should not happen if DATABASE_URL is set correctly
-      if (process.env.NODE_ENV === 'production') {
-        console.error('❌ Production mode is using mock data. Check DATABASE_URL configuration.')
-        return { 
-          success: false, 
-          error: 'Database connection failed. Please check server configuration.' 
-        }
-      }
       return { success: false, error: 'User registration is not available in demo mode' }
     }
 
@@ -79,9 +71,6 @@ export async function registerUser(userSignUp: IUserSignUp) {
       }
       if (error.message.includes('database')) {
         return { success: false, error: 'Database connection error. Please try again later.' }
-      }
-      if (error.message.includes('DATABASE_URL is required')) {
-        return { success: false, error: 'Server configuration error. Please contact support.' }
       }
     }
     
