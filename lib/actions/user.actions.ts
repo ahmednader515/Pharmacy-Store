@@ -24,8 +24,11 @@ export async function registerUser(userSignUp: IUserSignUp) {
       hasDatabaseUrl: !!process.env.DATABASE_URL
     })
     
+    // TEMPORARY: Allow user registration even in mock mode for testing
     if (connection.isMock) {
-      return { success: false, error: 'User registration is not available in demo mode' }
+      console.log('⚠️ Mock mode detected, but allowing user registration for testing')
+      // In mock mode, we'll simulate user creation
+      return { success: true, message: 'User created successfully (mock mode)' }
     }
 
     if (!connection.prisma) {
