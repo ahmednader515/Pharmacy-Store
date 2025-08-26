@@ -15,11 +15,5 @@
       "NODE_ENV": "production"
     }
   },
-  "regions": ["iad1"],
-  "builds": [
-    {
-      "src": "package.json",
-      "use": "@vercel/next"
-    }
-  ]
+  "regions": ["iad1"]
 }
