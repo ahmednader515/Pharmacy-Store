@@ -1,5 +1,6 @@
 import { PrismaClient } from '@prisma/client'
 import { loadEnvFromFile } from '../env-loader'
+import { testProductionPrisma } from './production-prisma'
 
 // Load environment variables from .env file first
 loadEnvFromFile()
@@ -21,7 +22,7 @@ if (process.env.NODE_ENV === 'development') {
 
 export const connectToDatabase = async (
   DATABASE_URL = process.env.DATABASE_URL
-) => {
+): Promise<{ isMock: boolean; prisma: PrismaClient | null }> => {
   console.log('🔌 Attempting database connection...')
   console.log('Environment:', process.env.NODE_ENV)
   console.log('DATABASE_URL exists:', !!DATABASE_URL)
@@ -37,6 +38,19 @@ export const connectToDatabase = async (
     console.log('🔍 Testing database connection...')
     console.log('🔍 DATABASE_URL format:', DATABASE_URL.startsWith('postgresql://') ? 'PostgreSQL' : 'Other')
     
+    // In production, try the production Prisma client first
+    if (process.env.NODE_ENV === 'production') {
+      console.log('🏭 Production mode: testing production Prisma client...')
+      const productionTest = await testProductionPrisma()
+      
+      if (productionTest.success) {
+        console.log('✅ Production Prisma client working, using it')
+        return { prisma: productionTest.client, isMock: false }
+      } else {
+        console.log('⚠️ Production Prisma client failed, falling back to standard client')
+      }
+    }
+    
     // Test the connection by running a simple query
     await prisma.$queryRaw`SELECT 1`
     console.log('✅ Database connection successful')
@@ -44,6 +58,16 @@ export const connectToDatabase = async (
     return { prisma, isMock: false }
   } catch (error) {
     console.error('❌ Database connection failed:', error)
+    
+    // Check for specific Prisma engine errors
+    if (error instanceof Error && error.message.includes('Query Engine')) {
+      console.error('❌ Prisma Query Engine not found. This is a build/deployment issue.')
+      console.error('❌ The Prisma engine binaries are missing from the production build.')
+      
+      if (process.env.NODE_ENV === 'production') {
+        throw new Error('Prisma Query Engine not found. Please redeploy with proper Prisma setup.')
+      }
+    }
     
     // In production, we might want to be more strict about database connections
     if (process.env.NODE_ENV === 'production') {
