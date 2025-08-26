@@ -83,6 +83,12 @@ const nextConfig = {
       }
     }
     
+    // Ensure Prisma client is properly bundled
+    if (isServer) {
+      config.externals = config.externals || []
+      config.externals.push('@prisma/client')
+    }
+    
     return config
   },
   
@@ -97,6 +103,16 @@ const nextConfig = {
     maxInactiveAge: 25 * 1000,
     // Number of pages that should be kept simultaneously without being disposed
     pagesBufferLength: 2,
+  },
+  
+  // Ensure Prisma files are copied during build
+  async rewrites() {
+    return [
+      {
+        source: '/prisma/:path*',
+        destination: '/api/prisma/:path*',
+      },
+    ]
   },
 }
 

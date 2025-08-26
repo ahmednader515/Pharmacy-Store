@@ -101,7 +101,9 @@ export const clearDatabaseCache = () => {
 export const forceRefreshDatabaseConnection = async () => {
   console.log('🔄 Force refreshing database connection...')
   try {
-    await prisma.$disconnect()
+    if (prisma) {
+      await prisma.$disconnect()
+    }
     return connectToDatabase()
   } catch (error) {
     console.error('Failed to refresh database connection:', error)
@@ -122,7 +124,9 @@ export const isUsingMockData = () => {
 export const closeGlobalPrisma = async () => {
   console.log('🔌 Closing Prisma client...')
   try {
-    await prisma.$disconnect()
+    if (prisma) {
+      await prisma.$disconnect()
+    }
   } catch (error) {
     console.error('Error closing Prisma client:', error)
   }
